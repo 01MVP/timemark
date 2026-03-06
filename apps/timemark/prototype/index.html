@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时刻 (The Thread) - 完整演示</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+         body {
+            background-color: #2c2926; 
+            font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            color: #f6f5f2;
+        }
+
+        /* iPhone Frame */
+        .iphone-frame {
+            width: 393px;
+            height: 852px;
+            background: #f6f5f2;
+            border-radius: 55px;
+            box-shadow: 0 0 0 12px #444, 0 0 0 14px #666, 0 50px 100px -20px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+            margin: 20px;
+            flex-shrink: 0;
+            transform: scale(0.85); /* Slightly smaller for overview */
+        }
+        
+        /* Desktop Frame */
+        .desktop-frame {
+            width: 1100px;
+            height: 700px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 50px 100px -20px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+            margin: 40px;
+            border: 1px solid #444;
+        }
+        .desktop-header {
+            height: 28px;
+            background: #e0e0e0;
+            border-bottom: 1px solid #ccc;
+            display: flex;
+            align-items: center;
+            padding-left: 12px;
+            gap: 6px;
+        }
+        .window-control { width: 10px; height: 10px; border-radius: 50%; }
+        .win-red { background: #ff5f57; }
+        .win-yellow { background: #febc2e; }
+        .win-green { background: #28c840; }
+
+
+        .dynamic-island {
+            width: 120px; height: 35px; background: #000;
+            position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+            border-radius: 20px; z-index: 100;
+        }
+
+        iframe { width: 100%; height: 100%; border: none; background: #f6f5f2; }
+
+        .container-scroll {
+            display: flex; gap: 40px; overflow-x: auto; width: 100%; padding: 20px; align-items: flex-start; justify-content: flex-start;
+        }
+        
+        .section-title {
+            width: 100%; text-align: center; font-size: 2rem; font-weight: bold; margin-top: 60px; margin-bottom: 20px; border-bottom: 1px solid #444; padding-bottom: 10px; color: #b92b27;
+        }
+        .style-label { margin-bottom: 10px; text-align: center; opacity: 0.8; font-size: 0.9rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <header class="text-center mb-0 mt-8">
+        <h1 class="text-4xl font-bold mb-2 tracking-tight text-[#b92b27]">时刻 (Timemark)</h1>
+        <p class="text-gray-400">Final Design System: The Thread (轨迹)</p>
+        <a href="README.md" class="text-blue-400 hover:underline text-sm mt-2 inline-block">View Design Guide</a>
+    </header>
+
+    <div class="w-full max-w-[1600px] overflow-hidden">
+        
+        <!-- Mobile Section -->
+        <h2 class="section-title">Mobile App</h2>
+        <div class="container-scroll justify-center">
+            <div class="flex flex-col items-center">
+                 <div class="style-label"><span class="block text-xl font-bold mb-1">首页/记录</span>Timeline</div>
+                <div class="iphone-frame"><div class="dynamic-island"></div><iframe src="mobile_home.html"></iframe></div>
+            </div>
+            <div class="flex flex-col items-center">
+                 <div class="style-label"><span class="block text-xl font-bold mb-1">洞察</span>Stats</div>
+                <div class="iphone-frame"><div class="dynamic-island"></div><iframe src="mobile_stats.html"></iframe></div>
+            </div>
+            <div class="flex flex-col items-center">
+                 <div class="style-label"><span class="block text-xl font-bold mb-1">设置</span>Settings</div>
+                <div class="iphone-frame"><div class="dynamic-island"></div><iframe src="mobile_settings.html"></iframe></div>
+            </div>
+        </div>
+
+        <!-- Desktop Section -->
+        <h2 class="section-title">Desktop App</h2>
+        
+        <div class="container-scroll">
+            <div class="flex flex-col items-center shrink-0">
+                 <div class="style-label"><span class="block text-xl font-bold mb-1">首页 (纯净记录)</span>Home / Flow</div>
+                <div class="desktop-frame">
+                    <div class="desktop-header"><div class="window-control win-red"></div><div class="window-control win-yellow"></div><div class="window-control win-green"></div></div>
+                    <iframe src="desktop_home.html"></iframe>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center shrink-0">
+                 <div class="style-label"><span class="block text-xl font-bold mb-1">数据洞察</span>Dashboard</div>
+                <div class="desktop-frame">
+                    <div class="desktop-header"><div class="window-control win-red"></div><div class="window-control win-yellow"></div><div class="window-control win-green"></div></div>
+                    <iframe src="desktop_stats.html"></iframe>
+                </div>
+            </div>
+
+             <div class="flex flex-col items-center shrink-0">
+                 <div class="style-label"><span class="block text-xl font-bold mb-1">偏好设置</span>Preferences</div>
+                <div class="desktop-frame">
+                    <div class="desktop-header"><div class="window-control win-red"></div><div class="window-control win-yellow"></div><div class="window-control win-green"></div></div>
+                    <iframe src="desktop_settings.html"></iframe>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

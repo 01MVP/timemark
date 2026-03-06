@@ -1,0 +1,216 @@
+generator client {
+	provider = "prisma-client-js"
+	output   = "../src/generated/client"
+}
+
+datasource db {
+	provider = "postgresql"
+	schemas  = ["time_tracker"]
+}
+
+// Independent User model in time_tracker schema
+model User {
+	id                  String   @id @default(cuid())
+	name                String
+	email               String?  @unique
+	emailVerified       Boolean  @default(false)
+	phoneNumber         String   @unique
+	phoneNumberVerified Boolean  @default(false)
+
+	timeBlocks        TimeBlock[]
+	voiceTranscripts  VoiceTranscript[]
+	dailyReports      DailyReport[]
+	weeklyReports     WeeklyReport[]
+	monthlyReports    MonthlyReport[]
+	defaultTimeBlocks DefaultTimeBlock[]
+	sessions          Session[]
+
+	createdAt DateTime @default(now())
+	updatedAt DateTime @updatedAt
+
+	@@schema("time_tracker")
+}
+
+// Session model in time_tracker schema (for authentication)
+model Session {
+	id        String   @id @default(cuid())
+	userId    String
+	user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+	token     String   @unique
+	expiresAt DateTime
+	ipAddress String?
+	userAgent String?
+
+	createdAt DateTime @default(now())
+	updatedAt DateTime @updatedAt
+
+	@@index([userId])
+	@@schema("time_tracker")
+}
+
+// Verification model for OTP codes (required by Better Auth phone number plugin)
+model Verification {
+	id         String   @id @default(cuid())
+	identifier String   // Phone number
+	value      String   // OTP code
+	expiresAt  DateTime
+	createdAt  DateTime @default(now())
+	updatedAt  DateTime @updatedAt
+
+	@@index([identifier])
+	@@schema("time_tracker")
+}
+
+// TimeBlock model in time_tracker schema
+model TimeBlock {
+	id     String @id @default(cuid())
+	userId String
+	user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+	startTime DateTime
+	endTime   DateTime?
+	duration  Int? // Duration in minutes
+
+	// Original voice record
+	audioUrl   String?
+	transcript String @db.Text
+
+	// AI parsing results
+	title    String? @db.VarChar(20)
+	activity String @db.Text
+	category String?
+	tags     String[] @default([])
+
+	// Metadata
+	isGap      Boolean @default(false) // Whether it's a gap period
+	confidence Float? // AI parsing confidence
+
+	createdAt DateTime @default(now())
+	updatedAt DateTime @updatedAt
+
+	@@index([userId, startTime])
+	@@index([userId, createdAt])
+	@@schema("time_tracker")
+}
+
+// VoiceTranscript model stores raw voice inputs, even when no time block is extracted.
+model VoiceTranscript {
+	id     String @id @default(cuid())
+	userId String
+	user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+	transcript String @db.Text
+	audioUrl   String?
+	parsedJson Json? @db.JsonB
+	parsedCount Int  @default(0)
+
+	createdAt DateTime @default(now())
+	updatedAt DateTime @updatedAt
+
+	@@index([userId, createdAt])
+	@@schema("time_tracker")
+}
+
+// DailyReport model in time_tracker schema
+model DailyReport {
+	id     String   @id @default(cuid())
+	userId String
+	user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+	date   DateTime @db.Date
+
+	// Statistics
+	totalMinutes Int
+	workMinutes  Int
+	breakMinutes Int
+	gapMinutes   Int
+
+	// AI-generated daily report
+	summary     String   @db.Text
+	highlights  String[] @default([])
+	suggestions String[] @default([])
+
+	createdAt DateTime @default(now())
+	updatedAt DateTime @updatedAt
+
+	@@unique([userId, date])
+	@@index([userId, date])
+	@@schema("time_tracker")
+}
+
+// DefaultTimeBlock model - user's default time settings
+model DefaultTimeBlock {
+	id     String @id @default(cuid())
+	userId String
+	user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+	// Time settings (HH:mm format)
+	startTime String // e.g., "07:00"
+	endTime   String // e.g., "08:00"
+
+	// Activity information
+	activity String
+	category String
+
+	// Repeat rules
+	daysOfWeek Int[]   @default([]) // 0-6 (Sunday to Saturday), empty means every day
+	isEnabled  Boolean @default(true)
+
+	createdAt DateTime @default(now())
+	updatedAt DateTime @updatedAt
+
+	@@index([userId])
+	@@schema("time_tracker")
+}
+
+// WeeklyReport model
+model WeeklyReport {
+	id     String   @id @default(cuid())
+	userId String
+	user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+	// Time range
+	weekStart DateTime @db.Date // Monday 00:00
+	weekEnd   DateTime @db.Date // Sunday 23:59
+
+	// Statistics (stored as JSON for flexibility)
+	statistics Json @db.JsonB
+
+	// AI-generated summary
+	summary     String   @db.Text
+	highlights  String[] @default([])
+	suggestions String[] @default([])
+
+	createdAt DateTime @default(now())
+	updatedAt DateTime @updatedAt
+
+	@@unique([userId, weekStart])
+	@@index([userId, weekStart])
+	@@schema("time_tracker")
+}
+
+// MonthlyReport model
+model MonthlyReport {
+	id     String   @id @default(cuid())
+	userId String
+	user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+	// Time range
+	monthStart DateTime @db.Date // First day of month
+	monthEnd   DateTime @db.Date // Last day of month
+
+	// Statistics (stored as JSON for flexibility)
+	statistics Json @db.JsonB
+
+	// AI-generated summary
+	summary     String   @db.Text
+	highlights  String[] @default([])
+	suggestions String[] @default([])
+	insights    String[] @default([])
+
+	createdAt DateTime @default(now())
+	updatedAt DateTime @updatedAt
+
+	@@unique([userId, monthStart])
+	@@index([userId, monthStart])
+	@@schema("time_tracker")
+}

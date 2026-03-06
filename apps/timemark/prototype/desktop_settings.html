@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时刻 - 设置 (Desktop Settings)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #f6f5f2; 
+            color: #2c2926; 
+            font-family: 'Noto Serif SC', serif;
+            overflow: hidden; 
+            height: 100vh;
+            display: flex;
+        }
+
+        .mono { font-family: 'Space Mono', monospace; }
+
+        aside {
+            width: 260px;
+            background: #fff;
+            border-right: 1px solid rgba(44, 41, 38, 0.05);
+            display: flex;
+            flex-direction: column;
+            padding: 40px 24px;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: #888;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: #f6f5f2;
+            color: #2c2926;
+        }
+        
+        .nav-icon { width: 24px; text-align: center; font-size: 18px; }
+
+        /* Settings Content */
+        main {
+            flex: 1;
+            padding: 60px 80px;
+            overflow-y: auto;
+        }
+
+        .settings-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 24px;
+            margin-top: 48px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 8px;
+            display: block;
+        }
+        
+        .first-title { margin-top: 0; }
+
+        .setting-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 24px 0;
+            border-bottom: 1px dashed #eee;
+        }
+        .setting-row:last-child { border-bottom: none; }
+
+        .setting-label { font-size: 16px; font-weight: bold; color: #2c2926; }
+        .setting-desc { font-size: 12px; color: #999; margin-top: 4px; display: block; }
+        
+        .btn-secondary {
+            border: 1px solid #ccc;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.2s;
+        }
+        .btn-secondary:hover { border-color: #2c2926; color: #2c2926; }
+
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: #e0e0e0;
+            border-radius: 99px;
+            position: relative;
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+        .toggle-switch.active { background: #2c2926; }
+        .toggle-knob {
+            width: 20px; height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            position: absolute; top: 2px; left: 2px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .toggle-switch.active .toggle-knob { transform: translateX(20px); }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="mb-12 px-4">
+            <h1 class="text-3xl font-bold tracking-tight mb-1">时刻</h1>
+            <p class="text-xs text-gray-400 uppercase tracking-widest mono">Timemark</p>
+        </div>
+
+        <nav class="flex-1">
+            <a href="style_thread_desktop_home.html" class="nav-item">
+                <span class="nav-icon"><i class="fas fa-stream"></i></span>
+                <span>今日轨迹</span>
+            </a>
+            <a href="style_thread_desktop_stats.html" class="nav-item">
+                <span class="nav-icon"><i class="fas fa-chart-line"></i></span>
+                <span>数据洞察</span>
+            </a>
+            <a href="style_thread_desktop_settings.html" class="nav-item active">
+                <span class="nav-icon"><i class="fas fa-cog"></i></span>
+                <span>偏好设置</span>
+            </a>
+        </nav>
+
+         <div class="mt-auto px-4 border-t border-gray-100 pt-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-[#2c2926] text-white text-sm flex items-center justify-center font-bold font-serif italic">萧</div>
+                <div>
+                    <div class="text-sm font-bold">Jackie Xiao</div>
+                    <div class="text-xs text-gray-400">高级会员 PRO</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main>
+        <div class="settings-container">
+            <h2 class="text-3xl font-bold text-[#2c2926] mb-12">偏好设置</h2>
+
+            <!-- Account -->
+            <span class="section-title first-title">账户与会员</span>
+            <div class="flex items-center gap-6 pb-8">
+                <div class="w-16 h-16 rounded-full bg-[#2c2926] text-white flex items-center justify-center font-bold text-2xl font-serif italic">萧</div>
+                <div>
+                    <h3 class="text-lg font-bold text-[#2c2926]">Jackie Xiao</h3>
+                    <span class="text-xs font-bold text-white bg-[#b92b27] px-2 py-0.5 rounded inline-block mt-1">PRO 专业版</span>
+                </div>
+                <button class="ml-auto btn-secondary">管理订阅</button>
+            </div>
+
+            <!-- General -->
+            <span class="section-title">通用</span>
+            <div class="setting-row">
+                <div>
+                    <span class="setting-label">启动时打开页面</span>
+                    <span class="setting-desc">无论是专注记录还是查看概览</span>
+                </div>
+                <select class="bg-gray-100 border-none rounded px-3 py-2 text-sm font-bold text-gray-600 outline-none">
+                    <option>今日轨迹 (推荐)</option>
+                    <option>数据洞察</option>
+                </select>
+            </div>
+            
+            <div class="setting-row">
+                <div>
+                    <span class="setting-label">显示语言</span>
+                </div>
+                <span class="text-sm font-bold text-gray-400">简体中文</span>
+            </div>
+            
+            <div class="setting-row">
+                <div>
+                    <span class="setting-label">深色模式跟随系统</span>
+                </div>
+                <div class="toggle-switch active"><div class="toggle-knob"></div></div>
+            </div>
+
+            <!-- AI -->
+            <span class="section-title">智能助手 Timemark AI</span>
+            <div class="setting-row">
+                <div>
+                    <span class="setting-label">AI 语调风格</span>
+                    <span class="setting-desc">决定周报和建议的语气</span>
+                </div>
+                <select class="bg-gray-100 border-none rounded px-3 py-2 text-sm font-bold text-gray-600 outline-none">
+                    <option>理智 / 分析型</option>
+                    <option>温暖 / 鼓励型</option>
+                    <option>简洁 / 极简型</option>
+                </select>
+            </div>
+
+            <div class="setting-row">
+                <div>
+                    <span class="setting-label">自动生成周报</span>
+                    <span class="setting-desc">每周一早上 09:00 推送</span>
+                </div>
+                <div class="toggle-switch active"><div class="toggle-knob"></div></div>
+            </div>
+
+            <!-- Data -->
+            <span class="section-title">数据与隐私</span>
+            <div class="setting-row">
+                <div>
+                    <span class="setting-label">本地数据备份</span>
+                    <span class="setting-desc">上次备份: 今天 14:02</span>
+                </div>
+                <button class="btn-secondary">立即备份</button>
+            </div>
+            
+        </div>
+    </main>
+
+</body>
+</html>

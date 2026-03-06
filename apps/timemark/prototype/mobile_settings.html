@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时刻 - 设置</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f6f5f2;
+            color: #2c2926;
+            font-family: 'Noto Serif SC', serif;
+            overflow: hidden;
+        }
+
+        .mono { font-family: 'Space Mono', monospace; }
+
+        .setting-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0;
+            border-bottom: 1px solid rgba(44, 41, 38, 0.1);
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .setting-item:hover {
+            border-bottom-color: #b92b27;
+            padding-left: 8px;
+        }
+
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: #e0e0e0;
+            border-radius: 99px;
+            position: relative;
+            transition: background 0.3s;
+        }
+        .toggle-switch.active {
+            background: #2c2926;
+        }
+        .toggle-knob {
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px; left: 2px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .toggle-switch.active .toggle-knob {
+            transform: translateX(20px);
+        }
+
+        .floating-dock {
+            position: absolute;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(44, 41, 38, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 8px 12px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            z-index: 100;
+        }
+         .dock-icon {
+            color: rgba(255,255,255,0.4);
+            font-size: 18px;
+            transition: all 0.2s;
+            width: 40px; height: 40px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+        }
+        .dock-icon.active { color: #fff; background: rgba(255,255,255,0.1); }
+        .close-btn {
+            width: 50px; height: 50px;
+            background: #2c2926;
+            color: white;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin-top: -20px;
+            border: 4px solid #f6f5f2;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body class="relative h-screen flex flex-col">
+
+    <header class="p-8 pb-4 z-40 bg-[#f6f5f2]">
+        <h1 class="text-3xl font-bold tracking-tight text-[#2c2926]">设置</h1>
+        <p class="text-xs text-gray-400 mt-1 tracking-widest font-bold">偏好与账户</p>
+    </header>
+
+    <div class="flex-1 overflow-y-auto px-8 pb-32 no-scrollbar">
+
+        <!-- 账户信息 -->
+        <div class="mb-10 flex items-center gap-6 pb-8 border-b border-dashed border-gray-300">
+            <div class="w-16 h-16 rounded-full bg-[#2c2926] text-white flex items-center justify-center font-bold text-2xl font-serif italic">
+                萧
+            </div>
+            <div>
+                <h2 class="text-xl font-bold text-[#2c2926]">Jackie Xiao</h2>
+                <span class="text-xs font-mono text-gray-400 bg-gray-100 px-2 py-0.5 rounded">高级会员</span>
+            </div>
+             <button class="ml-auto text-xs font-bold border border-gray-300 px-4 py-2 rounded-full hover:bg-black hover:text-white transition-colors">编辑</button>
+        </div>
+
+        <!-- 通用设置 -->
+        <div class="mb-10">
+            <h3 class="text-xs text-gray-400 font-bold mb-2 pl-1">通用</h3>
+            
+            <div class="setting-item">
+                <span class="text-lg font-medium">界面风格</span>
+                <span class="text-sm font-bold text-gray-400">轨迹 (The Thread)</span>
+            </div>
+            
+            <div class="setting-item">
+                 <span class="text-lg font-medium">显示语言</span>
+                 <span class="text-sm font-bold text-gray-400">简体中文</span>
+            </div>
+
+            <div class="setting-item">
+                <span class="text-lg font-medium">触觉反馈</span>
+                 <div class="toggle-switch active">
+                    <div class="toggle-knob"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI 设置 -->
+        <div class="mb-10">
+            <h3 class="text-xs text-gray-400 font-bold mb-2 pl-1">智能助手</h3>
+            
+             <div class="setting-item">
+                <span class="text-lg font-medium">AI 语调</span>
+                <span class="text-sm font-bold text-gray-400">理智 / 分析型</span>
+            </div>
+
+            <div class="setting-item">
+                <span class="text-lg font-medium">自动识别语音</span>
+                 <div class="toggle-switch active">
+                    <div class="toggle-knob"></div>
+                </div>
+            </div>
+            
+            <div class="setting-item">
+                <span class="text-lg font-medium">周报推送</span>
+                <span class="text-sm font-bold text-gray-400">每周一 09:00</span>
+            </div>
+        </div>
+        
+        <!-- 版本号 -->
+        <div class="text-center pt-4 border-t border-gray-100">
+            <div class="text-xs font-mono text-gray-300">Timemark v2.4 (Build 842)</div>
+        </div>
+
+    </div>
+
+    <!-- 悬浮导航 -->
+    <nav class="floating-dock">
+        <a href="style_thread_stats.html" class="dock-icon">
+            <i class="fas fa-chart-line"></i>
+        </a>
+        
+        <a href="style_thread_home.html" class="close-btn group">
+            <i class="fas fa-times group-hover:rotate-90 transition-transform"></i>
+        </a>
+
+        <a href="#" class="dock-icon active">
+            <i class="fas fa-cog"></i>
+        </a>
+    </nav>
+
+</body>
+</html>

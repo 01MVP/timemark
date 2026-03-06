@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时刻 (Desktop Home)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #f6f5f2; 
+            color: #2c2926; 
+            font-family: 'Noto Serif SC', serif;
+            overflow: hidden; 
+            height: 100vh;
+            display: flex;
+        }
+
+        .mono { font-family: 'Space Mono', monospace; }
+
+        /* Sidebar */
+        aside {
+            width: 260px;
+            background: #fff;
+            border-right: 1px solid rgba(44, 41, 38, 0.05);
+            display: flex;
+            flex-direction: column;
+            padding: 40px 24px;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: #888;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: #f6f5f2;
+            color: #2c2926;
+        }
+        
+        .nav-icon { width: 24px; text-align: center; font-size: 18px; }
+
+        /* Main Content - Thread Flow */
+        main {
+            flex: 1;
+            position: relative;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+        
+        .timeline-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 40px 120px 40px;
+            position: relative;
+            min-height: 100%;
+        }
+
+        /* Thread Line - Positioned at 25% from left */
+        .thread-line-bg {
+            position: absolute;
+            left: 200px; /* Fixed position */
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: rgba(44,41,38,0.1);
+            z-index: 0;
+        }
+
+        /* Record Item - Layout */
+        .record-item {
+            display: flex;
+            width: 100%;
+            margin-bottom: 60px;
+            position: relative;
+            opacity: 0;
+            animation: slideIn 0.5s ease-out forwards;
+        }
+
+        .left-col {
+            width: 200px; /* Matches thread line position */
+            text-align: right;
+            padding-right: 48px; /* Space between time and line */
+            padding-top: 24px;
+            flex-shrink: 0;
+        }
+
+        .center-col {
+            width: 0;
+            position: relative;
+            display: flex;
+            justify-content: center;
+        }
+
+        .right-col {
+            flex: 1;
+            padding-left: 48px; /* Space between line and card */
+        }
+        
+        /* Time Label */
+        .time-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 14px;
+            color: #999;
+        }
+
+        /* The Node */
+        .thread-node {
+            position: absolute;
+            top: 28px;
+            width: 10px; height: 10px;
+            background: #f6f5f2;
+            border: 2px solid #2c2926;
+            border-radius: 50%;
+            z-index: 10;
+            transform: translateX(-50%);
+            left: 0; /* Aligned with thread-line-bg at 200px */
+        }
+        .thread-node.active {
+            background: #b92b27;
+            border-color: #b92b27;
+            box-shadow: 0 0 0 8px rgba(185, 43, 39, 0.1);
+        }
+
+        /* Event Card */
+        .event-card {
+            background: #fff;
+            padding: 24px 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.02);
+            transition: transform 0.2s;
+            max-width: 600px; /* Allow wider cards now */
+        }
+        .event-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.06); }
+        .event-card.active { border-left: 4px solid #b92b27; }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Fab */
+        .desktop-record-btn {
+            position: fixed;
+            bottom: 40px;
+            right: 40px; /* Move to bottom right corner */
+            width: 80px; height: 80px;
+            background: #2c2926;
+            color: #fff;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+            cursor: pointer;
+            z-index: 50;
+        }
+        .desktop-record-btn:hover { transform: scale(1.1); background: #b92b27; }
+
+        .btn-tooltip {
+            position: absolute; top: -40px; background: #000; color: #fff;
+            padding: 4px 12px; border-radius: 4px; font-size: 12px; opacity: 0;
+            transition: opacity 0.2s; pointer-events: none; white-space: nowrap; right: 0;
+        }
+        .desktop-record-btn:hover .btn-tooltip { opacity: 1; top: -50px; }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="mb-12 px-4">
+            <h1 class="text-3xl font-bold tracking-tight mb-1">时刻</h1>
+            <p class="text-xs text-gray-400 uppercase tracking-widest mono">Timemark</p>
+        </div>
+
+        <nav class="flex-1">
+            <a href="style_thread_desktop_home.html" class="nav-item active">
+                <span class="nav-icon"><i class="fas fa-stream"></i></span>
+                <span>今日轨迹</span>
+            </a>
+            <a href="style_thread_desktop_stats.html" class="nav-item">
+                <span class="nav-icon"><i class="fas fa-chart-line"></i></span>
+                <span>数据洞察</span>
+            </a>
+            <a href="style_thread_desktop_settings.html" class="nav-item">
+                <span class="nav-icon"><i class="fas fa-cog"></i></span>
+                <span>偏好设置</span>
+            </a>
+        </nav>
+
+        <div class="mt-auto px-4 border-t border-gray-100 pt-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-[#2c2926] text-white text-sm flex items-center justify-center font-bold font-serif italic">萧</div>
+                <div>
+                    <div class="text-sm font-bold">Jackie Xiao</div>
+                    <div class="text-xs text-gray-400">高级会员 PRO</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main>
+        <div class="timeline-container">
+            <div class="thread-line-bg"></div>
+
+            <!-- Header -->
+            <div class="mb-20 pl-[200px]"> <!-- Align with content -->
+                <h2 class="text-4xl font-bold text-[#2c2926] mb-2 pl-12">周一, 10月24日</h2>
+                <div class="pl-12">
+                    <div class="inline-block bg-white px-4 py-1 rounded-full shadow-sm text-sm text-gray-400 font-serif italic border border-gray-100">
+                      "专注于流动的每一秒。"
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 1 -->
+            <div class="record-item">
+                <div class="left-col">
+                    <div class="time-label">08:00</div>
+                </div>
+                <div class="center-col">
+                    <div class="thread-node"></div>
+                </div>
+                <div class="right-col">
+                    <div class="event-card">
+                        <h3 class="font-bold text-xl mb-2">晨间阅读</h3>
+                        <p class="text-sm text-gray-500 leading-relaxed">《悉达多》第三章。</p>
+                        <div class="flex gap-2 mt-4">
+                            <span class="px-2 py-1 bg-gray-100 rounded text-xs text-gray-500 font-bold">阅读</span>
+                            <span class="px-2 py-1 bg-gray-100 rounded text-xs text-gray-500 mono">1h 30m</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="record-item" style="animation-delay: 0.1s">
+                <div class="left-col">
+                     <div class="time-label">10:00</div>
+                </div>
+                <div class="center-col">
+                    <div class="thread-node"></div>
+                </div>
+                <div class="right-col">
+                    <div class="event-card">
+                        <h3 class="font-bold text-xl mb-2">团队周会</h3>
+                        <p class="text-sm text-gray-500 leading-relaxed">同步本周设计目标与开发进度</p>
+                        <div class="flex gap-2 mt-4">
+                            <span class="px-2 py-1 bg-gray-100 rounded text-xs text-gray-500 font-bold">会议</span>
+                            <span class="px-2 py-1 bg-gray-100 rounded text-xs text-gray-500 mono">1h 00m</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 3 (Active) -->
+            <div class="record-item" style="animation-delay: 0.2s">
+                <div class="left-col">
+                     <div class="time-label text-[#b92b27] font-bold">14:00</div>
+                </div>
+                <div class="center-col">
+                     <div class="thread-node active"></div>
+                </div>
+                <div class="right-col">
+                    <div class="event-card active transform scale-105 shadow-xl">
+                        <div class="flex justify-between items-start mb-2">
+                             <h3 class="font-bold text-2xl text-[#2c2926]">深度工作</h3>
+                             <span class="text-xs font-bold text-[#b92b27] bg-[#b92b27]/10 px-2 py-1 rounded animate-pulse">● 进行中</span>
+                        </div>
+                        <p class="text-base text-gray-600 leading-relaxed">
+                            正在优化桌面端布局。<br>
+                            将时间轴线左移，保持与移动端体验一致。
+                        </p>
+                        <div class="mt-6 h-1 w-full bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-[#b92b27] w-[45%]"></div>
+                        </div>
+                         <div class="flex justify-between mt-2 text-xs text-gray-400 mono font-bold">
+                            <span>已专注 45m</span>
+                            <span>目标 2h</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Future -->
+            <div class="record-item opacity-40 grayscale" style="animation-delay: 0.3s">
+                <div class="left-col">
+                     <div class="time-label text-gray-300">18:00</div>
+                </div>
+                <div class="center-col">
+                     <div class="thread-node" style="background: transparent; border: 2px dashed #ccc;"></div>
+                </div>
+                <div class="right-col">
+                    <div class="event-card shadow-none border-dashed border-gray-300 bg-transparent">
+                        <h3 class="font-bold text-lg text-gray-400">晚餐 & 休息 (预计)</h3>
+                        <p class="text-sm text-gray-300 mt-2 italic">家庭时间</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="h-40"></div>
+        </div>
+    </main>
+
+    <!-- Floating Record Button (Bottom Right) -->
+    <button class="desktop-record-btn">
+        <i class="fas fa-microphone"></i>
+        <div class="btn-tooltip">开始记录</div>
+    </button>
+
+</body>
+</html>

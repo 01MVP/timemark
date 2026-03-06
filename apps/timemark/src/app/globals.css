@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+@source "../**/*.{js,ts,jsx,tsx,mdx}";
+@source "../../../../packages/**/*.{js,ts,jsx,tsx,mdx}";
+
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+	--color-border: hsl(var(--border));
+	--color-input: hsl(var(--input));
+	--color-ring: hsl(var(--ring));
+	--color-background: hsl(var(--background));
+	--color-foreground: hsl(var(--foreground));
+	--color-primary: hsl(var(--primary));
+	--color-primary-foreground: hsl(var(--primary-foreground));
+	--color-secondary: hsl(var(--secondary));
+	--color-secondary-foreground: hsl(var(--secondary-foreground));
+	--color-destructive: hsl(var(--destructive));
+	--color-destructive-foreground: hsl(var(--destructive-foreground));
+	--color-muted: hsl(var(--muted));
+	--color-muted-foreground: hsl(var(--muted-foreground));
+	--color-accent: hsl(var(--accent));
+	--color-accent-foreground: hsl(var(--accent-foreground));
+	--color-popover: hsl(var(--popover));
+	--color-popover-foreground: hsl(var(--popover-foreground));
+	--color-card: hsl(var(--card));
+	--color-card-foreground: hsl(var(--card-foreground));
+
+	--radius-lg: var(--radius);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-sm: calc(var(--radius) - 4px);
+}
+
+@layer base {
+	:root {
+		/* Thread design tokens */
+		--thread-bg: #f6f5f2;
+		--thread-ink: #2c2926;
+		--thread-accent: #b92b27;
+		--thread-card: #ffffff;
+		--thread-line: rgba(44, 41, 38, 0.2);
+		--thread-line-future: rgba(44, 41, 38, 0.1);
+		--thread-muted: #999999;
+		--thread-focus: #3b82f6;
+		--thread-rest: #facc15;
+		--thread-logo-bg: #f6f5f2;
+		--thread-logo-border: rgba(44, 41, 38, 0.16);
+		--thread-logo-line: rgba(44, 41, 38, 0.24);
+		--thread-logo-future: rgba(44, 41, 38, 0.14);
+		--thread-logo-ink: #2c2926;
+		--thread-logo-accent: #b92b27;
+		--thread-logo-wordmark: #2c2926;
+		--thread-logo-subword: rgba(44, 41, 38, 0.58);
+		--thread-dock-bottom: calc(env(safe-area-inset-bottom) + 0.75rem);
+		--thread-dock-height: 5rem;
+		--thread-floating-gap: 0.75rem;
+		--thread-overlay-bottom: calc(
+			var(--thread-dock-bottom) +
+			var(--thread-dock-height) +
+			var(--thread-floating-gap)
+		);
+		--thread-toast-mobile-bottom: calc(env(safe-area-inset-bottom) + 1rem);
+
+		/* shadcn variables (kept for shared components) */
+		--background: 45 17% 95%;
+		--foreground: 30 8% 16%;
+		--card: 0 0% 100%;
+		--card-foreground: 30 8% 16%;
+		--popover: 0 0% 100%;
+		--popover-foreground: 30 8% 16%;
+		--primary: 30 8% 16%;
+		--primary-foreground: 0 0% 98%;
+		--secondary: 45 18% 92%;
+		--secondary-foreground: 30 8% 16%;
+		--muted: 45 14% 90%;
+		--muted-foreground: 24 4% 55%;
+		--accent: 45 14% 90%;
+		--accent-foreground: 30 8% 16%;
+		--destructive: 0 72% 45%;
+		--destructive-foreground: 210 40% 98%;
+		--border: 30 8% 84%;
+		--input: 30 8% 84%;
+		--ring: 213 92% 59%;
+		--radius: 0.75rem;
+	}
+
+	.dark {
+		--background: 30 7% 8%;
+		--foreground: 40 16% 94%;
+		--card: 30 7% 10%;
+		--card-foreground: 40 16% 94%;
+		--popover: 30 7% 10%;
+		--popover-foreground: 40 16% 94%;
+		--primary: 40 16% 94%;
+		--primary-foreground: 30 7% 12%;
+		--secondary: 30 6% 16%;
+		--secondary-foreground: 40 16% 94%;
+		--muted: 30 6% 16%;
+		--muted-foreground: 30 6% 68%;
+		--accent: 30 6% 16%;
+		--accent-foreground: 40 16% 94%;
+		--destructive: 0 63% 31%;
+		--destructive-foreground: 210 40% 98%;
+		--border: 30 5% 24%;
+		--input: 30 5% 24%;
+		--ring: 212 70% 56%;
+		--thread-logo-bg: #1a1816;
+		--thread-logo-border: rgba(244, 239, 231, 0.24);
+		--thread-logo-line: rgba(244, 239, 231, 0.38);
+		--thread-logo-future: rgba(244, 239, 231, 0.2);
+		--thread-logo-ink: #f4efe7;
+		--thread-logo-accent: #db665f;
+		--thread-logo-wordmark: #f4efe7;
+		--thread-logo-subword: rgba(244, 239, 231, 0.72);
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:root {
+			--thread-logo-bg: #1a1816;
+			--thread-logo-border: rgba(244, 239, 231, 0.24);
+			--thread-logo-line: rgba(244, 239, 231, 0.38);
+			--thread-logo-future: rgba(244, 239, 231, 0.2);
+			--thread-logo-ink: #f4efe7;
+			--thread-logo-accent: #db665f;
+			--thread-logo-wordmark: #f4efe7;
+			--thread-logo-subword: rgba(244, 239, 231, 0.72);
+		}
+	}
+
+	html,
+	body {
+		min-height: 100%;
+	}
+
+	html {
+		background-color: var(--thread-bg);
+	}
+
+	body {
+		background-color: var(--thread-bg);
+		color: var(--thread-ink);
+		font-family: var(--font-thread-serif), serif;
+	}
+
+	body.thread-shell-active {
+		--thread-toast-mobile-bottom: var(--thread-overlay-bottom);
+	}
+}
+
+@layer utilities {
+	.mono {
+		font-family: var(--font-thread-mono), monospace;
+	}
+
+	.no-scrollbar {
+		scrollbar-width: none;
+		-ms-overflow-style: none;
+	}
+
+	.no-scrollbar::-webkit-scrollbar {
+		display: none;
+	}
+
+	.animate-thread-slide-up {
+		animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+	}
+}
+
+@keyframes slideUp {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}

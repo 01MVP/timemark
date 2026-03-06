@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时刻 - 洞察 (Desktop Stats)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #f6f5f2; 
+            color: #2c2926; 
+            font-family: 'Noto Serif SC', serif;
+            overflow: hidden; 
+            height: 100vh;
+            display: flex;
+        }
+        .mono { font-family: 'Space Mono', monospace; }
+
+        aside {
+            width: 260px;
+            background: #fff;
+            border-right: 1px solid rgba(44, 41, 38, 0.05);
+            display: flex;
+            flex-direction: column;
+            padding: 40px 24px;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: #888;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: #f6f5f2;
+            color: #2c2926;
+        }
+        
+        .nav-icon { width: 24px; text-align: center; font-size: 18px; }
+
+        /* Dashboard Grid */
+        main {
+            flex: 1;
+            padding: 60px 80px;
+            overflow-y: auto;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 32px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .stat-card {
+            background: #fff;
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(44, 41, 38, 0.05);
+            transition: transform 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(44, 41, 38, 0.1); }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .big-number {
+            font-size: 48px;
+            font-family: 'Space Mono', monospace;
+            font-weight: bold;
+            line-height: 1;
+            color: #2c2926;
+        }
+
+        /* Chart Visualization */
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 200px;
+            padding-top: 40px;
+            position: relative;
+        }
+        .bar-chart::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 0; right: 0;
+            border-top: 1px dashed #eee;
+        }
+        .bar {
+            width: 30px;
+            background: #eee;
+            border-radius: 4px;
+            position: relative;
+            transition: height 0.5s ease;
+        }
+        .bar.active { background: #b92b27; }
+        .bar span {
+            position: absolute;
+            bottom: -24px;
+            left: 50%; width: 50px; margin-left: -25px;
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+            font-family: 'Space Mono', monospace;
+        }
+        .bar .val {
+            position: absolute;
+            top: -24px;
+            left: 50%; transform: translateX(-50%);
+            font-size: 12px; font-weight: bold; color: #2c2926;
+            white-space: nowrap;
+        }
+        
+        .switcher-btn {
+            padding: 6px 20px;
+            border-radius: 99px;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .s-active { background: #2c2926; color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .s-inactive { color: #888; hover:bg-gray-100; }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="mb-12 px-4">
+            <h1 class="text-3xl font-bold tracking-tight mb-1">时刻</h1>
+            <p class="text-xs text-gray-400 uppercase tracking-widest mono">Timemark</p>
+        </div>
+
+        <nav class="flex-1">
+            <a href="style_thread_desktop_home.html" class="nav-item">
+                <span class="nav-icon"><i class="fas fa-stream"></i></span>
+                <span>今日轨迹</span>
+            </a>
+            <a href="style_thread_desktop_stats.html" class="nav-item active">
+                <span class="nav-icon"><i class="fas fa-chart-line"></i></span>
+                <span>数据洞察</span>
+            </a>
+            <a href="style_thread_desktop_settings.html" class="nav-item">
+                <span class="nav-icon"><i class="fas fa-cog"></i></span>
+                <span>偏好设置</span>
+            </a>
+        </nav>
+
+         <div class="mt-auto px-4 border-t border-gray-100 pt-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-[#2c2926] text-white text-sm flex items-center justify-center font-bold font-serif italic">萧</div>
+                <div>
+                    <div class="text-sm font-bold">Jackie Xiao</div>
+                    <div class="text-xs text-gray-400">高级会员 PRO</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main>
+        <header class="mb-10 flex justify-between items-end">
+            <div>
+                <h2 class="text-3xl font-bold text-[#2c2926]">洞察分析</h2>
+                <p class="text-sm text-gray-400 mt-2">10月24日，周一</p>
+            </div>
+            <!-- Updated Switcher -->
+            <div class="bg-white p-1 rounded-full border border-gray-200 flex">
+                <button class="switcher-btn s-active">日</button>
+                <button class="switcher-btn s-inactive">周</button>
+                <button class="switcher-btn s-inactive">月</button>
+                <button class="switcher-btn s-inactive">年</button>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            
+            <!-- 1. Daily Hourly Trend (Large) -->
+            <div class="stat-card" style="grid-column: span 1;">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <span class="stat-label">今日专注分布</span>
+                        <div class="big-number">4.5<span class="text-lg text-gray-400 ml-2 font-normal font-sans">小时</span></div>
+                    </div>
+                    <div class="text-right">
+                         <div class="text-[#b92b27] font-bold bg-[#b92b27]/10 px-3 py-1 rounded inline-block text-xs">
+                            今日状态极佳
+                         </div>
+                    </div>
+                </div>
+                
+                <!-- Hourly Bar Chart -->
+                <div class="bar-chart">
+                    <!-- 9:00 -->
+                    <div class="bar h-[10%]"><span>09:00</span></div>
+                    <!-- 10:00 -->
+                    <div class="bar h-[75%]"><div class="val">45m</div><span>10:00</span></div>
+                    <!-- 11:00 -->
+                    <div class="bar h-[30%]"><span>11:00</span></div>
+                    <!-- 12:00 -->
+                    <div class="bar h-[10%]"><span>12:00</span></div>
+                    <!-- 14:00 (Active) -->
+                    <div class="bar h-[100%] active"><div class="val">60m</div><span>14:00</span></div>
+                    <!-- 15:00 -->
+                    <div class="bar h-[40%]"><span>15:00</span></div>
+                    <!-- 16:00 -->
+                    <div class="bar h-[50%]"><span>16:00</span></div>
+                    <!-- 17:00 -->
+                    <div class="bar h-[10%]"><span>17:00</span></div>
+                </div>
+            </div>
+
+            <!-- 2. Today Ratio -->
+            <div class="stat-card flex flex-col items-center justify-center relative bg-gray-50 border border-gray-100">
+                <span class="stat-label absolute top-6 left-6">时间占比</span>
+                <div style="width: 160px; height: 160px; border-radius: 50%; background: conic-gradient(#b92b27 0% 70%, #f6f5f2 70% 100%); margin: 20px auto; position: relative;">
+                     <div style="position: absolute; inset: 20px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <span class="text-2xl font-bold font-mono">70%</span>
+                     </div>
+                </div>
+                
+                <div class="w-full px-4 space-y-3">
+                    <div class="flex justify-between text-sm">
+                        <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#b92b27]"></span>深度工作</span>
+                        <span class="font-mono font-bold">3.2h</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-gray-300"></span>其他</span>
+                        <span class="font-mono font-bold text-gray-400">1.3h</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. AI Insight -->
+            <div class="stat-card bg-[#2c2926] text-white flex flex-col justify-center relative overflow-hidden" style="grid-column: span 2;">
+                <div class="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-white/5 to-transparent pointer-events-none"></div>
+                <span class="stat-label text-white/50 mb-4">AI 日报</span>
+                <div class="flex gap-6 items-start">
+                    <i class="fas fa-quote-left text-4xl text-white/20 mt-1"></i>
+                    <div>
+                        <p class="text-xl font-serif leading-relaxed opacity-90">
+                            “下午 14:00 的深度工作非常高效。您在这一小时内保持了零中断，心流强度达到了今天的峰值。建议在这个时间窗口持续推进核心任务。”
+                        </p>
+                        <p class="text-sm font-mono text-white/40 mt-4 text-right">— 时刻助手</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

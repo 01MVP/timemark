@@ -1,0 +1,31 @@
+{
+	"name": "时刻 TimeMark",
+	"short_name": "时刻",
+	"description": "通过语音快速记录时间分配，AI 自动生成时间轴和复盘洞察",
+	"start_url": "/thread",
+	"scope": "/",
+	"display": "standalone",
+	"orientation": "portrait",
+	"background_color": "#f6f5f2",
+	"theme_color": "#2c2926",
+	"categories": ["productivity", "utilities"],
+	"prefer_related_applications": false,
+	"icons": [
+		{
+			"src": "/icon-192.png",
+			"sizes": "192x192",
+			"type": "image/png"
+		},
+		{
+			"src": "/icon-512.png",
+			"sizes": "512x512",
+			"type": "image/png"
+		},
+		{
+			"src": "/icon-maskable-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "maskable"
+		}
+	]
+}
