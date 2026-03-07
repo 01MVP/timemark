@@ -16,7 +16,7 @@ export function TimemarkLogoMark({
 			className={cn("h-10 w-10", className)}
 			role={decorative ? "presentation" : "img"}
 			aria-hidden={decorative ? true : undefined}
-			aria-label={decorative ? undefined : "TimeMark logo"}
+			aria-label={decorative ? undefined : "MindMirror logo"}
 			{...props}
 		>
 			<rect x="2" y="2" width="60" height="60" rx="14" fill="var(--thread-logo-bg)" />
@@ -83,11 +83,11 @@ export function TimemarkLogo({ className, markClassName, showEnglish = true }: T
 			<TimemarkLogoMark className={cn("h-10 w-10", markClassName)} />
 			<div>
 				<p className="text-2xl font-bold leading-none tracking-tight text-[var(--thread-logo-wordmark)]">
-					时刻
+					心镜
 				</p>
 				{showEnglish && (
 					<p className="mono mt-1 text-[10px] uppercase tracking-[0.22em] text-[var(--thread-logo-subword)]">
-						TimeMark
+						MindMirror
 					</p>
 				)}
 			</div>

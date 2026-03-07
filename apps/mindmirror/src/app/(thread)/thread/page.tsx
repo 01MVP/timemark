@@ -55,7 +55,7 @@ const VoiceRecorder = dynamic(
 );
 
 function getQuickNotesTitle(date: Date): string {
-	return isToday(date) ? "今日随手记" : `${format(date, "M月d日")}随手记`;
+	return isToday(date) ? "今日心语" : `${format(date, "M月d日")}心语`;
 }
 
 function ThreadHomeContent() {
@@ -245,7 +245,7 @@ function ThreadHomeContent() {
 							{ id: toastId },
 						);
 					} else {
-						toast.info("已保存文本记录，未识别到可创建的时间段", {
+						toast.info("已保存心语，未识别到可结构化时间片段", {
 							id: toastId,
 						});
 					}
@@ -269,7 +269,7 @@ function ThreadHomeContent() {
 						`部分内容已保存到${quickNotesTitle}（${parsedData.quickNotes.length} 条）`,
 					);
 				}
-				toast.success(`已创建 ${parsedData.parsed.length} 个时间块`, {
+				toast.success(`已整理 ${parsedData.parsed.length} 条时间片段`, {
 					id: toastId,
 				});
 				await refetch();
@@ -359,7 +359,7 @@ function ThreadHomeContent() {
 		try {
 			setIsEditing(true);
 			await updateTimeBlock(editingBlock.id, payload);
-			toast.success("时间记录已更新");
+			toast.success("记录已更新");
 			setEditingBlock(null);
 		} catch (error) {
 			console.error("Failed to update time block:", error);
@@ -555,7 +555,7 @@ function ThreadHomeContent() {
 						</div>
 					</div>
 					<p className="mt-3 text-xs text-[var(--thread-muted)]">
-						可左右切换日期查看历史记录；语音和文字都会按当前所选日期解析。
+						可左右切换日期查看历史记录；你可以只录一条就退出，系统会在夜间自动总结。
 					</p>
 				</header>
 
@@ -686,7 +686,7 @@ function ThreadHomeContent() {
 					href="/thread/history"
 					className="mono text-[10px] uppercase tracking-[0.14em] text-[var(--thread-muted)] hover:text-[var(--thread-ink)]"
 				>
-					查看解析历史 →
+					查看语音记录 →
 				</Link>
 			</div>
 
@@ -713,7 +713,7 @@ function ThreadHomeContent() {
 					<div>
 						<h2 className="text-lg font-bold text-[var(--thread-ink)]">语音记录</h2>
 						<p className="text-xs text-[var(--thread-muted)]">
-							说出你的时间安排，系统会自动拆分成时间块，再次点击结束录音。
+							说出今天发生了什么、你在想什么。系统会自动整理为时间片段与心语。
 						</p>
 					</div>
 					<button
@@ -785,7 +785,7 @@ function ThreadHomeContent() {
 						{isCreating && (
 							<p className="mono mt-3 text-center text-[11px] uppercase tracking-[0.14em] text-[var(--thread-muted)]">
 								<Loader2 className="mr-1 inline h-3.5 w-3.5 animate-spin" />
-								正在创建时间块
+								正在整理记录
 							</p>
 						)}
 					</>
@@ -805,14 +805,14 @@ function ThreadHomeContent() {
 									}
 								}
 							}}
-							placeholder="例如：下午两点到四点写代码，四点半到五点开会"
+							placeholder="例如：今天上午推进方案，下午状态有点焦虑，晚上散步后好很多"
 							rows={4}
 							disabled={isRecorderControlsDisabled}
 							className="w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm text-[var(--thread-ink)] outline-none focus:border-black/25"
 						/>
 						<div className="flex items-center justify-between gap-3">
 							<p className="text-xs text-[var(--thread-muted)]">
-								支持自然语言，自动解析成时间块（Ctrl/Cmd + Enter）
+								支持自然语言，会自动整理成时间片段与心语（Ctrl/Cmd + Enter）
 							</p>
 							<Button
 								type="button"
@@ -820,7 +820,7 @@ function ThreadHomeContent() {
 								disabled={isRecorderControlsDisabled}
 								className="bg-[var(--thread-ink)] hover:bg-[var(--thread-accent)]"
 							>
-								{isParsingText ? "解析中..." : "解析并保存"}
+								{isParsingText ? "解析中..." : "整理并保存"}
 							</Button>
 						</div>
 					</div>

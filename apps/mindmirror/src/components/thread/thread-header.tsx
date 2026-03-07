@@ -17,20 +17,27 @@ function formatRecorderDuration(totalSeconds: number): string {
 function getHeaderCopy(pathname: string) {
 	if (pathname.startsWith("/thread/stats")) {
 		return {
-			title: "洞察",
+			title: "心镜报告",
 			subtitle: format(new Date(), "M月d日", { locale: zhCN }),
 		};
 	}
 
 	if (pathname.startsWith("/thread/settings")) {
 		return {
-			title: "设置",
-			subtitle: "偏好与账户",
+			title: "原则目标",
+			subtitle: "你想成为谁",
+		};
+	}
+
+	if (pathname.startsWith("/thread/history")) {
+		return {
+			title: "语音记录",
+			subtitle: "历史回看",
 		};
 	}
 
 	return {
-		title: "今日",
+		title: "今日自述",
 		subtitle: format(new Date(), "M月d日 EEEE", { locale: zhCN }),
 	};
 }
@@ -41,14 +48,14 @@ export function ThreadHeader() {
 	const headerCopy = getHeaderCopy(pathname);
 	const showRecordingState = pathname === "/thread";
 	const recorderLabel = recorderState.isRecording
-		? "● Recording"
+		? "● 录音中"
 		: recorderState.processingStage === "recognizing"
-			? "● ASR"
+			? "● 识别中"
 			: recorderState.processingStage === "parsing"
-				? "● AI Parsing"
+				? "● 解析中"
 				: recorderState.isProcessing
-					? "● Processing"
-					: "● Ready";
+					? "● 处理中"
+					: "● 就绪";
 
 	return (
 		<header className="pointer-events-none fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-[var(--thread-bg)] via-[var(--thread-bg)] to-transparent px-6 pb-6 pt-8 lg:hidden">

@@ -105,7 +105,7 @@ export const exportRouter = new Hono().post("/", async (c) => {
 		return new Response(csvWithBom, {
 			headers: {
 				"Content-Type": "text/csv; charset=utf-8",
-				"Content-Disposition": `attachment; filename="timemark-export-${format(start, "yyyyMMdd")}-${format(end, "yyyyMMdd")}.csv"`,
+				"Content-Disposition": `attachment; filename="mindmirror-export-${format(start, "yyyyMMdd")}-${format(end, "yyyyMMdd")}.csv"`,
 			},
 		});
 	} catch (error) {

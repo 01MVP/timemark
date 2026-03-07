@@ -36,7 +36,7 @@ export async function requireAuth(c: Context) {
 			},
 		});
 	} catch (error) {
-		console.error("Failed to sync auth user to time_tracker schema:", error);
+		console.error("Failed to sync auth user to mind_mirror schema:", error);
 		return c.json({ error: "用户数据同步失败，请重试" }, 500);
 	}
 

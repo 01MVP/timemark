@@ -44,9 +44,9 @@ export default function LoginPage() {
 	}, []);
 	const intentMessage =
 		intent === "demo-saved"
-			? "你刚刚的解析结果，登录后可直接保存到时间线。"
+			? "你刚刚的记录结果，登录后可直接沉淀到心镜。"
 			: intent === "gap-filler"
-				? "登录后可体验 AI 自动补全遗漏时间。"
+				? "登录后可体验 AI 镜像报告与深度对话。"
 				: null;
 
 	const handleSendCode = async () => {
@@ -140,7 +140,7 @@ export default function LoginPage() {
 							<TimemarkLogoMark className="h-11 w-11" decorative={false} />
 						</div>
 						<h1 className="text-2xl font-bold text-[var(--thread-ink)]">
-							登录 TimeMark
+							登录 MindMirror
 						</h1>
 						<p className="mt-2 text-sm text-[var(--thread-muted)]">
 							{step === "phone"
@@ -254,7 +254,7 @@ export default function LoginPage() {
 					<div className="mt-6 rounded-[10px] bg-[var(--thread-bg)] px-3 py-2">
 						<p className="mono text-[10px] uppercase tracking-[0.14em] text-[var(--thread-muted)]">
 							<Sparkles className="mr-1 inline h-3 w-3" />
-							登录后可开始语音记录、时间轴回看与 AI 洞察
+							登录后可开始语音记录、夜间心镜报告与 AI 深聊
 						</p>
 					</div>
 				</div>

@@ -67,3 +67,56 @@ export interface VoiceRecorderRef {
 	startRecording: (gapContext?: { startTime: Date; endTime: Date }) => void;
 	stopRecording: () => void;
 }
+
+export interface MirrorPreset {
+	id: string;
+	name: string;
+	description: string;
+	principles: string[];
+	goals: string[];
+}
+
+export interface MirrorProfile {
+	selectedPreset: string;
+	principles: string[];
+	goals: string[];
+	updatedAt: string | Date | null;
+}
+
+export interface MirrorTimeDistributionItem {
+	category: string;
+	minutes: number;
+	percentage: number;
+}
+
+export interface MirrorPrincipleAlignmentItem {
+	principle: string;
+	score: number;
+	evidence: string;
+	suggestion: string;
+}
+
+export interface MirrorDailyReport {
+	id: string;
+	userId: string;
+	date: string | Date;
+	sourceTranscriptCount: number;
+	sourceTimeBlockCount: number;
+	totalMinutes: number;
+	summary: string;
+	mirrorInsight: string;
+	chatStarter: string;
+	keyIssues: string[];
+	suggestions: string[];
+	timeDistribution: MirrorTimeDistributionItem[];
+	principleAlignment: MirrorPrincipleAlignmentItem[];
+	createdAt: string | Date;
+	updatedAt: string | Date;
+}
+
+export interface MirrorChatMessage {
+	id: string;
+	role: "user" | "assistant" | string;
+	content: string;
+	createdAt: string | Date;
+}

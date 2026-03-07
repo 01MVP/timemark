@@ -8,6 +8,8 @@ import { defaultTimesRouter } from "./routes/default-times";
 import { statisticsRouter } from "./routes/statistics";
 import { gapFillerRouter } from "./routes/gap-filler";
 import { exportRouter } from "./routes/export";
+import { mirrorProfileRouter } from "./routes/mirror-profile";
+import { mirrorReportsRouter } from "./routes/mirror-reports";
 
 const app = new Hono()
 	.basePath("/api")
@@ -25,7 +27,9 @@ const app = new Hono()
 	.route("/default-times", defaultTimesRouter)
 	.route("/statistics", statisticsRouter)
 	.route("/gap-filler", gapFillerRouter)
-	.route("/export", exportRouter);
+	.route("/export", exportRouter)
+	.route("/mirror-profile", mirrorProfileRouter)
+	.route("/mirror-reports", mirrorReportsRouter);
 
 export default app;
 export type AppType = typeof app;

@@ -19,17 +19,17 @@ interface ThreadNavItem {
 }
 
 const THREAD_NAV_ITEMS: ThreadNavItem[] = [
-	{ href: "/thread", label: "今日轨迹", icon: Activity },
-	{ href: "/thread/stats", label: "数据洞察", icon: TrendingUp },
-	{ href: "/thread/history", label: "解析历史", icon: Mic },
-	{ href: "/thread/settings", label: "偏好设置", icon: Settings },
+	{ href: "/thread", label: "今日心镜", icon: Activity },
+	{ href: "/thread/stats", label: "夜间报告", icon: TrendingUp },
+	{ href: "/thread/history", label: "语音记录", icon: Mic },
+	{ href: "/thread/settings", label: "原则目标", icon: Settings },
 ];
 
 export function ThreadSidebar({ className }: ThreadSidebarProps) {
 	const pathname = usePathname();
 	const { data: session } = useSession();
 
-	const displayName = session?.user?.name || session?.user?.phoneNumber || "TimeMark User";
+	const displayName = session?.user?.name || session?.user?.phoneNumber || "MindMirror User";
 	const avatarLabel = displayName.slice(0, 1).toUpperCase();
 
 	const handleSignOut = async () => {
@@ -82,7 +82,7 @@ export function ThreadSidebar({ className }: ThreadSidebarProps) {
 						<p className="truncate text-sm font-bold text-[var(--thread-ink)]">
 							{displayName}
 						</p>
-						<p className="text-xs text-[var(--thread-muted)]">高级会员 PRO</p>
+						<p className="text-xs text-[var(--thread-muted)]">心镜用户</p>
 					</div>
 				</div>
 				<button

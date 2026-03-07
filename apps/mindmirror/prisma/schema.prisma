@@ -5,10 +5,10 @@ generator client {
 
 datasource db {
 	provider = "postgresql"
-	schemas  = ["time_tracker"]
+	schemas  = ["mind_mirror"]
 }
 
-// Independent User model in time_tracker schema
+// Independent User model in mind_mirror schema
 model User {
 	id                  String   @id @default(cuid())
 	name                String
@@ -23,15 +23,18 @@ model User {
 	weeklyReports     WeeklyReport[]
 	monthlyReports    MonthlyReport[]
 	defaultTimeBlocks DefaultTimeBlock[]
+	mirrorProfile     MirrorProfile?
+	mirrorReports     MirrorDailyReport[]
+	mirrorChatLogs    MirrorChatMessage[]
 	sessions          Session[]
 
 	createdAt DateTime @default(now())
 	updatedAt DateTime @updatedAt
 
-	@@schema("time_tracker")
+	@@schema("mind_mirror")
 }
 
-// Session model in time_tracker schema (for authentication)
+// Session model in mind_mirror schema (for authentication)
 model Session {
 	id        String   @id @default(cuid())
 	userId    String
@@ -45,7 +48,7 @@ model Session {
 	updatedAt DateTime @updatedAt
 
 	@@index([userId])
-	@@schema("time_tracker")
+	@@schema("mind_mirror")
 }
 
 // Verification model for OTP codes (required by Better Auth phone number plugin)
@@ -58,10 +61,10 @@ model Verification {
 	updatedAt  DateTime @updatedAt
 
 	@@index([identifier])
-	@@schema("time_tracker")
+	@@schema("mind_mirror")
 }
 
-// TimeBlock model in time_tracker schema
+// TimeBlock model in mind_mirror schema
 model TimeBlock {
 	id     String @id @default(cuid())
 	userId String
@@ -90,7 +93,7 @@ model TimeBlock {
 
 	@@index([userId, startTime])
 	@@index([userId, createdAt])
-	@@schema("time_tracker")
+	@@schema("mind_mirror")
 }
 
 // VoiceTranscript model stores raw voice inputs, even when no time block is extracted.
@@ -108,10 +111,10 @@ model VoiceTranscript {
 	updatedAt DateTime @updatedAt
 
 	@@index([userId, createdAt])
-	@@schema("time_tracker")
+	@@schema("mind_mirror")
 }
 
-// DailyReport model in time_tracker schema
+// DailyReport model in mind_mirror schema
 model DailyReport {
 	id     String   @id @default(cuid())
 	userId String
@@ -134,7 +137,7 @@ model DailyReport {
 
 	@@unique([userId, date])
 	@@index([userId, date])
-	@@schema("time_tracker")
+	@@schema("mind_mirror")
 }
 
 // DefaultTimeBlock model - user's default time settings
@@ -159,7 +162,7 @@ model DefaultTimeBlock {
 	updatedAt DateTime @updatedAt
 
 	@@index([userId])
-	@@schema("time_tracker")
+	@@schema("mind_mirror")
 }
 
 // WeeklyReport model
@@ -185,7 +188,7 @@ model WeeklyReport {
 
 	@@unique([userId, weekStart])
 	@@index([userId, weekStart])
-	@@schema("time_tracker")
+	@@schema("mind_mirror")
 }
 
 // MonthlyReport model
@@ -212,5 +215,68 @@ model MonthlyReport {
 
 	@@unique([userId, monthStart])
 	@@index([userId, monthStart])
-	@@schema("time_tracker")
+	@@schema("mind_mirror")
+}
+
+// User principle and goal profile for MindMirror.
+model MirrorProfile {
+	id     String @id @default(cuid())
+	userId String @unique
+	user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+	selectedPreset String @default("ideal-life")
+	principles     Json   @db.JsonB
+	goals          Json   @db.JsonB
+
+	createdAt DateTime @default(now())
+	updatedAt DateTime @updatedAt
+
+	@@schema("mind_mirror")
+}
+
+// Daily AI mirror report generated from user recordings.
+model MirrorDailyReport {
+	id     String @id @default(cuid())
+	userId String
+	user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+	date   DateTime @db.Date
+
+	sourceTranscriptCount Int @default(0)
+	sourceTimeBlockCount  Int @default(0)
+	totalMinutes          Int @default(0)
+
+	summary            String   @db.Text
+	mirrorInsight      String   @db.Text
+	chatStarter        String   @db.Text
+	keyIssues          String[] @default([])
+	suggestions        String[] @default([])
+	timeDistribution   Json     @db.JsonB
+	principleAlignment Json     @db.JsonB
+
+	chatMessages MirrorChatMessage[]
+
+	createdAt DateTime @default(now())
+	updatedAt DateTime @updatedAt
+
+	@@unique([userId, date])
+	@@index([userId, date])
+	@@schema("mind_mirror")
+}
+
+// Follow-up conversation around a mirror report.
+model MirrorChatMessage {
+	id     String @id @default(cuid())
+	userId String
+	user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+	reportId String
+	report   MirrorDailyReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+	role    String
+	content String @db.Text
+
+	createdAt DateTime @default(now())
+
+	@@index([userId, reportId, createdAt])
+	@@schema("mind_mirror")
 }

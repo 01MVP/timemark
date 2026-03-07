@@ -3,7 +3,7 @@
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 
-const DISMISS_KEY = "timemark:pwa-ios-hint:dismissedAt";
+const DISMISS_KEY = "mindmirror:pwa-ios-hint:dismissedAt";
 const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 
 function isIOSDevice(): boolean {

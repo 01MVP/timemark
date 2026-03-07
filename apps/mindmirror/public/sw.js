@@ -1,4 +1,4 @@
-const CACHE_NAME = "timemark-v1";
+const CACHE_NAME = "mindmirror-v1";
 const STATIC_CACHE = [
 	"/manifest.json",
 	"/icon-192.png",

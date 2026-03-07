@@ -135,7 +135,7 @@ export default function HistoryPage() {
 				>
 					← 返回
 				</Link>
-				<h1 className="text-2xl font-bold text-[var(--thread-ink)]">解析历史</h1>
+				<h1 className="text-2xl font-bold text-[var(--thread-ink)]">语音记录</h1>
 				{total > 0 && (
 					<span className="mono text-[11px] uppercase tracking-[0.14em] text-[var(--thread-muted)]">
 						共 {total} 条
@@ -148,7 +148,7 @@ export default function HistoryPage() {
 					<Loader2 className="h-6 w-6 animate-spin text-[var(--thread-muted)]" />
 				</div>
 			) : items.length === 0 ? (
-				<p className="py-16 text-center text-sm text-[var(--thread-muted)]">暂无解析记录</p>
+				<p className="py-16 text-center text-sm text-[var(--thread-muted)]">暂无语音记录</p>
 			) : (
 				<div className="space-y-3">
 					{items.map((item) => (

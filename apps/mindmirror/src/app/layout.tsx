@@ -17,14 +17,14 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-	applicationName: "时刻 TimeMark",
-	title: "时刻 — TimeMark",
-	description: "通过语音快速记录时间分配，AI 自动生成时间轴和复盘洞察",
+	applicationName: "心镜 MindMirror",
+	title: "心镜 — MindMirror",
+	description: "每天语音记录所思所想，夜间自动获得 AI 镜像报告与行动建议",
 	manifest: "/manifest.json",
 	appleWebApp: {
 		capable: true,
 		statusBarStyle: "black-translucent",
-		title: "时刻",
+		title: "心镜",
 	},
 	icons: {
 		icon: [

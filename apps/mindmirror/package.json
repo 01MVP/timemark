@@ -1,11 +1,11 @@
 {
-	"name": "timemark",
+	"name": "mindmirror",
 	"version": "1.0.0",
 	"private": true,
 	"scripts": {
-		"dev": "dotenv -c -- bash -lc 'pnpm prisma generate && next dev --port 3001'",
+		"dev": "dotenv -c -- bash -lc 'pnpm prisma generate && next dev --port 3002'",
 		"build": "dotenv -c -- pnpm prisma generate && next build",
-		"start": "dotenv -c -- next start --port 3001",
+		"start": "dotenv -c -- next start --port 3002",
 		"lint": "biome lint .",
 		"lint:fix": "biome lint . --fix",
 		"format": "biome format . --write",
@@ -18,7 +18,7 @@
 		"test:llm:doubao": "dotenv -c -- node scripts/test-llm.mjs --model doubao-seed-2-0-mini-260215",
 		"test:llm:qwen": "dotenv -c -- bash -lc 'node scripts/test-llm.mjs --model qwen-flash --base-url \"$OPENAI_BASE_URL\" --api-key \"$OPENAI_API_KEY\"'",
 		"video:preview": "remotion studio src/remotion/index.ts",
-		"video:render": "remotion render src/remotion/index.ts TimeTrackerPromo output/video/timemark-promo.mp4"
+		"video:render": "remotion render src/remotion/index.ts TimeTrackerPromo output/video/mindmirror-promo.mp4"
 	},
 	"dependencies": {
 		"@alicloud/pop-core": "^1.8.0",
