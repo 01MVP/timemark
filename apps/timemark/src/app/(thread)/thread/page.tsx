@@ -82,6 +82,7 @@ function ThreadHomeContent() {
 		timeBlocks,
 		gaps,
 		quickNotes,
+		pendingVoiceTranscripts,
 		isLoading,
 		error,
 		createTimeBlocksBatch,
@@ -99,7 +100,7 @@ function ThreadHomeContent() {
 		setRecorderState,
 		setPrimaryRecorderCommands,
 	} = useThreadUI();
-	const isRecorderSubmitting = isParsingText;
+	const isRecorderSubmitting = isParsingText || isCreating;
 	const shouldBlockRecorderClose =
 		recorderState.isRecording || recorderState.isProcessing || isRecorderSubmitting;
 	const isRecorderControlsDisabled = isParsingText || recorderState.isProcessing;
@@ -149,16 +150,6 @@ function ThreadHomeContent() {
 				voiceRecorderRef.current?.stopRecording();
 			},
 			canPrimaryStart: () => {
-				if (recorderState.status === "review") {
-					if (!isRecorderOpen) {
-						return { ok: true };
-					}
-					return {
-						ok: false,
-						reason: "请先发送或丢弃当前识别内容",
-					};
-				}
-
 				if (recorderState.isProcessing || isRecorderSubmitting) {
 					return {
 						ok: false,
@@ -186,7 +177,6 @@ function ThreadHomeContent() {
 		openRecorder,
 		recorderState.isProcessing,
 		recorderState.isRecording,
-		recorderState.status,
 		setPrimaryRecorderCommands,
 		isRecorderSubmitting,
 	]);
@@ -197,6 +187,20 @@ function ThreadHomeContent() {
 		}
 	}, [isRecorderOpen, currentGap]);
 
+	useEffect(() => {
+		if (pendingVoiceTranscripts.length === 0) {
+			return;
+		}
+
+		const timer = window.setInterval(() => {
+			void refetch();
+		}, 4000);
+
+		return () => {
+			window.clearInterval(timer);
+		};
+	}, [pendingVoiceTranscripts.length, refetch]);
+
 	const handleTranscript = (data: VoiceTranscriptResult) => {
 		const transcript = data.transcript.trim();
 		if (!transcript) {
@@ -204,7 +208,6 @@ function ThreadHomeContent() {
 			return;
 		}
 
-		const quickNotesTitle = getQuickNotesTitle(selectedDate);
 		const referenceTime = getParseReferenceTime();
 		const gapSnapshot = currentGap
 			? {
@@ -217,11 +220,11 @@ function ThreadHomeContent() {
 		setCurrentGap(null);
 
 		void (async () => {
-			const toastId = toast.loading("AI 解析中...");
+			const toastId = toast.loading("已提交，后台解析中...");
 			try {
 				setIsCreating(true);
 
-				const response = await fetch("/api/voice/parse-text", {
+				const response = await fetch("/api/voice/submit", {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify({
@@ -232,50 +235,17 @@ function ThreadHomeContent() {
 						gapStartTime: gapSnapshot?.startTime.toISOString(),
 						gapEndTime: gapSnapshot?.endTime.toISOString(),
 					}),
+					keepalive: true,
 				});
 				if (!response.ok) {
-					throw new Error("Failed to parse transcript");
+					throw new Error("Failed to submit transcript");
 				}
 
-				const parsedData = (await response.json()) as TranscriptionResult;
-				if (!parsedData.parsed || parsedData.parsed.length === 0) {
-					if (parsedData.quickNotes?.length) {
-						toast.info(
-							`已保存到${quickNotesTitle}（${parsedData.quickNotes.length} 条）`,
-							{ id: toastId },
-						);
-					} else {
-						toast.info("已保存文本记录，未识别到可创建的时间段", {
-							id: toastId,
-						});
-					}
-					await refetch();
-					return;
-				}
-
-				await createTimeBlocksBatch(
-					parsedData.parsed.map((block) => ({
-						startTime: block.startTime,
-						endTime: block.endTime,
-						title: block.title,
-						activity: block.activity,
-						category: block.category,
-						tags: block.tags || [],
-						transcript: block.sourceText?.trim() || block.activity.trim(),
-					})),
-				);
-				if (parsedData.quickNotes?.length) {
-					toast.info(
-						`部分内容已保存到${quickNotesTitle}（${parsedData.quickNotes.length} 条）`,
-					);
-				}
-				toast.success(`已创建 ${parsedData.parsed.length} 个时间块`, {
-					id: toastId,
-				});
+				toast.success("录音已提交，稍后自动出现在时间线", { id: toastId });
 				await refetch();
 			} catch (error) {
-				console.error("Failed to parse transcript in background:", error);
-				toast.error("AI 解析失败，文本已保存", { id: toastId });
+				console.error("Failed to submit transcript:", error);
+				toast.error("提交失败，请重试", { id: toastId });
 			} finally {
 				setIsCreating(false);
 			}
@@ -615,6 +585,35 @@ function ThreadHomeContent() {
 					</div>
 				)}
 
+				{pendingVoiceTranscripts.length > 0 && (
+					<section className="mt-8 rounded-[12px] border border-[var(--thread-accent)]/20 bg-[var(--thread-accent)]/5 p-5">
+						<div className="flex items-center justify-between gap-3">
+							<p className="mono text-[11px] uppercase tracking-[0.14em] text-[var(--thread-accent)]">
+								后台解析中
+							</p>
+							<span className="mono text-[11px] uppercase tracking-[0.14em] text-[var(--thread-muted)]">
+								{pendingVoiceTranscripts.length} 条
+							</span>
+						</div>
+						<div className="mt-3 space-y-2">
+							{pendingVoiceTranscripts.slice(0, 2).map((item) => (
+								<div
+									key={item.id}
+									className="rounded-lg bg-white/80 px-3 py-2 text-sm text-[var(--thread-ink)]"
+								>
+									<p className="line-clamp-2">{item.transcript}</p>
+									<p className="mono mt-1 text-[10px] uppercase tracking-[0.14em] text-[var(--thread-muted)]">
+										提交于 {format(new Date(item.createdAt), "HH:mm")}
+									</p>
+								</div>
+							))}
+						</div>
+						<p className="mt-3 text-xs text-[var(--thread-muted)]">
+							你可以继续记录或离开页面，解析完成后会自动出现在时间线。
+						</p>
+					</section>
+				)}
+
 				{quickNotes.length > 0 && (
 					<section className="mt-8 rounded-[12px] border border-black/5 bg-white p-5 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
 						<div className="flex items-center justify-between">
@@ -713,7 +712,7 @@ function ThreadHomeContent() {
 					<div>
 						<h2 className="text-lg font-bold text-[var(--thread-ink)]">语音记录</h2>
 						<p className="text-xs text-[var(--thread-muted)]">
-							说出你的时间安排，系统会自动拆分成时间块，再次点击结束录音。
+							再次点击结束后会自动后台解析，你可以直接继续浏览。
 						</p>
 					</div>
 					<div className="flex items-center gap-2">
@@ -782,6 +781,7 @@ function ThreadHomeContent() {
 								onTranscript={handleTranscript}
 								variant="thread"
 								controlMode="external"
+								showLiveTranscript={false}
 								onStateChange={setRecorderState}
 								gapContext={
 									currentGap
@@ -797,7 +797,7 @@ function ThreadHomeContent() {
 						{isCreating && (
 							<p className="mono mt-3 text-center text-[11px] uppercase tracking-[0.14em] text-[var(--thread-muted)]">
 								<Loader2 className="mr-1 inline h-3.5 w-3.5 animate-spin" />
-								正在创建时间块
+								正在提交
 							</p>
 						)}
 					</>

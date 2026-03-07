@@ -1,7 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import type { Prisma } from "@/generated/client";
 import {
 	buildOverlapRangeWhere,
 	getLocalDayUtcRange,
@@ -10,6 +9,10 @@ import {
 	parseTimezoneOffset,
 } from "../lib/date-utils";
 import { detectGaps } from "../lib/time-parser";
+import {
+	extractVoiceTranscriptQuickNotes,
+	getVoiceTranscriptStatus,
+} from "../lib/voice-transcript";
 import { requireAuth } from "../middleware/auth";
 
 const CreateTimeBlockSchema = z.object({
@@ -38,43 +41,6 @@ const UpdateTimeBlockSchema = z.object({
 });
 
 class TimeBlockValidationError extends Error {}
-
-function extractQuickNotes(transcript: {
-	transcript: string;
-	parsedJson: Prisma.JsonValue | null;
-	parsedCount: number;
-}) {
-	const notesFromParsedJson =
-		typeof transcript.parsedJson === "object" &&
-		transcript.parsedJson !== null &&
-		"quickNotes" in transcript.parsedJson
-			? ((
-					transcript.parsedJson as {
-						quickNotes?: unknown;
-					}
-				).quickNotes ?? [])
-			: [];
-
-	const quickNotes = Array.isArray(notesFromParsedJson)
-		? notesFromParsedJson
-				.filter((note): note is string => typeof note === "string")
-				.map((note) => note.trim())
-				.filter((note) => note.length > 0)
-		: [];
-
-	if (quickNotes.length > 0) {
-		return quickNotes;
-	}
-
-	if (transcript.parsedCount === 0) {
-		const fallback = transcript.transcript.trim();
-		if (fallback.length > 0) {
-			return [fallback];
-		}
-	}
-
-	return [];
-}
 
 function validateTimeRange(startTime: Date, endTime: Date | null): void {
 	if (Number.isNaN(startTime.getTime())) {
@@ -204,19 +170,29 @@ export const timeBlocksRouter = new Hono()
 				},
 				take: 30,
 			});
-			const quickNotes = rawQuickNoteRecords.flatMap((record) =>
-				extractQuickNotes(record).map((content) => ({
+			const pendingVoiceTranscripts = rawQuickNoteRecords
+				.filter((record) => getVoiceTranscriptStatus(record.parsedJson) === "processing")
+				.map((record) => ({
 					id: record.id,
-					content,
+					transcript: record.transcript,
 					createdAt: record.createdAt,
-				})),
-			);
+				}));
+			const quickNotes = rawQuickNoteRecords
+				.filter((record) => getVoiceTranscriptStatus(record.parsedJson) !== "processing")
+				.flatMap((record) =>
+					extractVoiceTranscriptQuickNotes(record).map((content) => ({
+						id: record.id,
+						content,
+						createdAt: record.createdAt,
+					})),
+				);
 
 			return c.json({
 				success: true,
 				timeBlocks,
 				gaps,
 				quickNotes,
+				pendingVoiceTranscripts,
 			});
 		} catch (error) {
 			console.error("Get time blocks error:", error);

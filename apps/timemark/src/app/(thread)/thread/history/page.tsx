@@ -16,8 +16,10 @@ interface TimeBlock {
 }
 
 interface ParsedJson {
+	status?: string;
 	timeBlocks?: TimeBlock[];
-	quickNotes?: Array<{ content: string }>;
+	quickNotes?: string[];
+	errorMessage?: string;
 }
 
 interface TranscriptItem {
@@ -30,6 +32,9 @@ interface TranscriptItem {
 
 function TranscriptCard({ item }: { item: TranscriptItem }) {
 	const [open, setOpen] = useState(false);
+	const status = item.parsedJson?.status;
+	const isProcessing = status === "processing";
+	const isFailed = status === "failed";
 	const blocks = item.parsedJson?.timeBlocks ?? [];
 	const notes = item.parsedJson?.quickNotes ?? [];
 
@@ -41,17 +46,21 @@ function TranscriptCard({ item }: { item: TranscriptItem }) {
 						{format(new Date(item.createdAt), "M月d日 HH:mm", {
 							locale: zhCN,
 						})}
-						{item.parsedCount > 0 && (
+						{isProcessing ? (
+							<span className="ml-2 text-amber-600">· 解析中</span>
+						) : isFailed ? (
+							<span className="ml-2 text-red-600">· 解析失败</span>
+						) : item.parsedCount > 0 ? (
 							<span className="ml-2 text-[var(--thread-accent)]">
 								→ {item.parsedCount} 个时间块
 							</span>
-						)}
+						) : null}
 					</p>
 					<p className="mt-1 line-clamp-2 text-sm text-[var(--thread-ink)]">
 						{item.transcript}
 					</p>
 				</div>
-				{(blocks.length > 0 || notes.length > 0) && (
+				{(blocks.length > 0 || notes.length > 0 || isFailed) && (
 					<button
 						type="button"
 						onClick={() => setOpen((v) => !v)}
@@ -91,14 +100,19 @@ function TranscriptCard({ item }: { item: TranscriptItem }) {
 							)}
 						</div>
 					))}
-					{notes.map((n, i) => (
+					{notes.map((n) => (
 						<p
-							key={`${n.content}-${i}`}
+							key={`${item.id}-${n}`}
 							className="text-xs italic text-[var(--thread-muted)]"
 						>
-							随手记：{n.content}
+							随手记：{n}
 						</p>
 					))}
+					{isFailed && item.parsedJson?.errorMessage && (
+						<p className="text-xs text-red-600">
+							失败原因：{item.parsedJson.errorMessage}
+						</p>
+					)}
 				</div>
 			)}
 		</div>

@@ -18,19 +18,19 @@ OPENAI_MODEL=doubao-seed-2-0-mini-260215
 
 ## ASR 两种模式
 
-### 流式 WebSocket（实时）
-- 录音时每秒发一个 PCM chunk 到 `/api/voice/transcribe-chunk`
-- 使用火山引擎 BigASR WebSocket API
-- 需配置：`VOLCENGINE_APP_ID` / `VOLCENGINE_ACCESS_TOKEN`
+### 录音文件识别（默认）
+- 录音结束后上传完整音频到 `/api/voice/transcribe-audio`
+- 服务端使用 OpenAI-compatible `audio.transcriptions` 接口
+- 推荐配置：`OPENAI_ASR_MODEL=qwen-audio-asr`
 
-### 批量 HTTP（fallback）
-- 录音结束后发完整音频到 `/api/voice/transcribe-audio`
-- 使用 DashScope / OpenAI-compatible ASR
-- 需配置：`OPENAI_ASR_MODEL`
+### 实时 ASR（开发开关）
+- 保留 Recorder.js + 阿里云实时识别链路
+- 仅在 `NEXT_PUBLIC_VOICE_RECOGNITION_MODE=streaming` 时启用
+- 默认关闭，避免用户等待实时转写
 
 ## 网络降级机制
 
-录音结束时：
-1. 等待流式识别队列完成（最多 12s）
-2. 若 `liveTranscript` 有内容 → 直接调用 `/api/voice/parse-text`（跳过批量 ASR）
-3. 若 `liveTranscript` 为空（流式全部失败）→ 显示 toast "实时识别失败，正在重新识别…"，调用 `/api/voice/transcribe-audio` 批量识别
+当前默认流程：
+1. 结束录音 -> `/api/voice/transcribe-audio` 转写
+2. 转写成功 -> `/api/voice/submit` 后台解析并创建时间块
+3. 前端显示“后台解析中”，自动轮询刷新

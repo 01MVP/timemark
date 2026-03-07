@@ -3,20 +3,28 @@
 import type { VoiceRecorderRef, VoiceTranscriptResult } from "@/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@community/ui/ui/button";
-import { Loader2, Mic, Send, Square, X } from "lucide-react";
+import { Loader2, Mic, Square } from "lucide-react";
 import Script from "next/script";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { toast } from "sonner";
 
-const RECORDER_SCRIPTS = [
+const BASE_RECORDER_SCRIPTS = [
 	"/recorder/src/recorder-core.js",
 	"/recorder/src/engine/mp3.js",
 	"/recorder/src/engine/mp3-engine.js",
-	"/recorder/src/extensions/asr.aliyun.short.js",
 ];
+const STREAMING_ASR_EXTENSION_SCRIPT = "/recorder/src/extensions/asr.aliyun.short.js";
+const RECORDER_SCRIPTS = [...BASE_RECORDER_SCRIPTS, STREAMING_ASR_EXTENSION_SCRIPT];
 
 const TOKEN_API = "/api/voice/token";
 const MAX_DURATION_MS = 5 * 60 * 1000;
+const AUDIO_TRANSCRIBE_API = "/api/voice/transcribe-audio";
+
+type RecognizerMode = "batch" | "streaming";
+
+function resolveRecognizerMode(): RecognizerMode {
+	return process.env.NEXT_PUBLIC_VOICE_RECOGNITION_MODE === "streaming" ? "streaming" : "batch";
+}
 
 interface RecorderInstance {
 	open: (success: () => void, fail: (msg: string) => void) => void;
@@ -33,7 +41,7 @@ interface AliyunAsrInstance {
 
 interface RecorderFactory {
 	(options: Record<string, unknown>): RecorderInstance;
-	ASR_Aliyun_Short: (options: Record<string, unknown>) => AliyunAsrInstance;
+	ASR_Aliyun_Short?: (options: Record<string, unknown>) => AliyunAsrInstance;
 }
 
 declare global {
@@ -47,6 +55,7 @@ interface VoiceRecorderProps {
 	gapContext?: { startTime: Date; endTime: Date };
 	variant?: "default" | "thread";
 	controlMode?: "internal" | "external";
+	showLiveTranscript?: boolean;
 	className?: string;
 	onStateChange?: (state: {
 		isProcessing: boolean;
@@ -58,7 +67,7 @@ interface VoiceRecorderProps {
 	}) => void;
 }
 
-type Stage = "idle" | "recording" | "review" | "submitting";
+type Stage = "idle" | "recording" | "submitting";
 
 function formatDuration(s: number) {
 	const m = Math.floor(s / 60)
@@ -71,9 +80,10 @@ export const VoiceRecorder = forwardRef<VoiceRecorderRef, VoiceRecorderProps>(
 	function VoiceRecorder(
 		{
 			onTranscript,
-			gapContext,
+			gapContext: _gapContext,
 			variant = "default",
 			controlMode = "internal",
+			showLiveTranscript = true,
 			className,
 			onStateChange,
 		},
@@ -81,25 +91,24 @@ export const VoiceRecorder = forwardRef<VoiceRecorderRef, VoiceRecorderProps>(
 	) {
 		const isThreadVariant = variant === "thread";
 		const usesInternalControl = controlMode === "internal";
+		const recognizerMode = resolveRecognizerMode();
+		const useStreamingAsr = recognizerMode === "streaming";
+		const requiredScriptSrcs = useStreamingAsr ? RECORDER_SCRIPTS : BASE_RECORDER_SCRIPTS;
 
 		const [readyScriptSrcs, setReadyScriptSrcs] = useState<Set<string>>(() => new Set());
 		const [stage, setStage] = useState<Stage>("idle");
 		const [liveText, setLiveText] = useState("");
-		const [finalText, setFinalText] = useState("");
-		const [editText, setEditText] = useState("");
 		const [duration, setDuration] = useState(0);
 
 		const recorderRef = useRef<RecorderInstance | null>(null);
 		const asrRef = useRef<AliyunAsrInstance | null>(null);
 		const recorderOpenedRef = useRef(false);
 		const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-		const startTimeRef = useRef<Date>(new Date());
-		const gapContextRef = useRef(gapContext);
 		const liveTranscriptRef = useRef<HTMLDivElement | null>(null);
 		const [isLiveTranscriptPinned, setIsLiveTranscriptPinned] = useState(true);
 		const [showJumpToLatest, setShowJumpToLatest] = useState(false);
 
-		const scriptsReady = RECORDER_SCRIPTS.every((src) => readyScriptSrcs.has(src));
+		const scriptsReady = requiredScriptSrcs.every((src) => readyScriptSrcs.has(src));
 
 		const markScriptReady = useCallback((src: string) => {
 			setReadyScriptSrcs((prev) => {
@@ -112,17 +121,19 @@ export const VoiceRecorder = forwardRef<VoiceRecorderRef, VoiceRecorderProps>(
 			});
 		}, []);
 
-		// keep gapContext ref fresh
-		useEffect(() => {
-			gapContextRef.current = gapContext;
-		}, [gapContext]);
-
 		// If scripts are already present from a previous mount,
 		// seed readiness immediately to avoid getting stuck in "加载中...".
 		useEffect(() => {
-			if (window.Recorder?.ASR_Aliyun_Short) {
-				setReadyScriptSrcs(new Set(RECORDER_SCRIPTS));
+			if (!window.Recorder) {
+				return;
 			}
+
+			const nextReadyScriptSrcs = new Set(BASE_RECORDER_SCRIPTS);
+			if (window.Recorder.ASR_Aliyun_Short) {
+				nextReadyScriptSrcs.add(STREAMING_ASR_EXTENSION_SCRIPT);
+			}
+
+			setReadyScriptSrcs(nextReadyScriptSrcs);
 		}, []);
 
 		// notify parent of state changes
@@ -135,12 +146,12 @@ export const VoiceRecorder = forwardRef<VoiceRecorderRef, VoiceRecorderProps>(
 				processingStage:
 					stage === "submitting"
 						? "parsing"
-						: stage === "recording"
+						: stage === "recording" && useStreamingAsr
 							? "recognizing"
 							: "idle",
 				liveTranscript: liveText,
 			});
-		}, [stage, duration, liveText, onStateChange]);
+		}, [stage, duration, liveText, onStateChange, useStreamingAsr]);
 
 		const stopTimer = useCallback(() => {
 			if (timerRef.current) {
@@ -204,19 +215,15 @@ export const VoiceRecorder = forwardRef<VoiceRecorderRef, VoiceRecorderProps>(
 		}, []);
 
 		const startRecording = useCallback(
-			async (gap?: { startTime: Date; endTime: Date }) => {
+			async (_gap?: { startTime: Date; endTime: Date }) => {
 				if (stage === "recording") return;
 				if (!scriptsReady) {
 					toast.error("录音组件加载中，请稍候");
 					return;
 				}
 
-				if (gap) gapContextRef.current = gap;
-
 				try {
 					setLiveText("");
-					setFinalText("");
-					setEditText("");
 
 					// Check microphone permission status if supported
 					if ("permissions" in navigator) {
@@ -253,25 +260,32 @@ export const VoiceRecorder = forwardRef<VoiceRecorderRef, VoiceRecorderProps>(
 					if (!Recorder) {
 						throw new Error("Recorder.js 未加载");
 					}
-					const asr = Recorder.ASR_Aliyun_Short({
-						tokenApi: TOKEN_API,
-						apiArgs: { lang: "普通话" },
-						asrProcess: (text: string, nextDur: number, abortMsg = "") => {
-							setLiveText(text);
-							if (abortMsg) return false;
-							return nextDur <= MAX_DURATION_MS;
-						},
-						log: (msg: string) =>
-							process.env.NODE_ENV === "development" &&
-							console.log("[aliyun-asr]", msg),
-					}) as AliyunAsrInstance;
+					if (useStreamingAsr) {
+						if (!Recorder.ASR_Aliyun_Short) {
+							throw new Error("实时 ASR 扩展未加载");
+						}
 
-					await new Promise<void>((resolve, reject) => {
-						asr.start(resolve, (msg) => reject(new Error(msg)));
-					});
+						const asr = Recorder.ASR_Aliyun_Short({
+							tokenApi: TOKEN_API,
+							apiArgs: { lang: "普通话" },
+							asrProcess: (text: string, nextDur: number, abortMsg = "") => {
+								setLiveText(text);
+								if (abortMsg) return false;
+								return nextDur <= MAX_DURATION_MS;
+							},
+							log: (msg: string) =>
+								process.env.NODE_ENV === "development" &&
+								console.log("[aliyun-asr]", msg),
+						}) as AliyunAsrInstance;
 
-					asrRef.current = asr;
-					startTimeRef.current = new Date();
+						await new Promise<void>((resolve, reject) => {
+							asr.start(resolve, (msg) => reject(new Error(msg)));
+						});
+
+						asrRef.current = asr;
+					} else {
+						asrRef.current = null;
+					}
 					recorder.start();
 					startTimer();
 					setStage("recording");
@@ -292,7 +306,77 @@ export const VoiceRecorder = forwardRef<VoiceRecorderRef, VoiceRecorderProps>(
 					setStage("idle");
 				}
 			},
-			[stage, scriptsReady, getRecorder, startTimer],
+			[stage, scriptsReady, getRecorder, startTimer, useStreamingAsr],
+		);
+
+		const transcribeAudioBlob = useCallback(
+			async (audioBlob: Blob) => {
+				if (audioBlob.size === 0) {
+					toast.error("录音内容为空，请重试");
+					setStage("idle");
+					setLiveText("");
+					return;
+				}
+
+				setStage("submitting");
+				try {
+					const formData = new FormData();
+					formData.append("audio", audioBlob, `timemark-${Date.now()}.mp3`);
+
+					const response = await fetch(AUDIO_TRANSCRIBE_API, {
+						method: "POST",
+						body: formData,
+					});
+					if (!response.ok) {
+						let errorMessage = "语音识别失败";
+						try {
+							const payload = (await response.json()) as { error?: string };
+							if (payload.error) {
+								errorMessage = payload.error;
+							}
+						} catch {}
+						throw new Error(errorMessage);
+					}
+
+					const payload = (await response.json()) as {
+						transcript?: string;
+					};
+					const transcript = payload.transcript?.trim() || "";
+					if (!transcript) {
+						throw new Error("未识别到可解析内容，请重试");
+					}
+
+					await onTranscript({ transcript });
+				} catch (error) {
+					const message = error instanceof Error ? error.message : "语音识别失败";
+					toast.error(message);
+				} finally {
+					setStage("idle");
+					setLiveText("");
+				}
+			},
+			[onTranscript],
+		);
+
+		const submitTranscript = useCallback(
+			async (rawText: string) => {
+				const transcript = rawText.trim();
+				if (!transcript) {
+					toast.error("未识别到可解析内容，请重试");
+					setStage("idle");
+					setLiveText("");
+					return;
+				}
+
+				setStage("submitting");
+				try {
+					await onTranscript({ transcript });
+				} finally {
+					setStage("idle");
+					setLiveText("");
+				}
+			},
+			[onTranscript],
 		);
 
 		const stopRecording = useCallback(() => {
@@ -307,28 +391,28 @@ export const VoiceRecorder = forwardRef<VoiceRecorderRef, VoiceRecorderProps>(
 			}
 
 			recorder.stop(
-				(_blob) => {
-					if (!asr) {
-						setStage("review");
+				(blob) => {
+					if (!useStreamingAsr) {
+						void transcribeAudioBlob(blob);
 						return;
 					}
+
+					if (!asr) {
+						void submitTranscript(liveText.trim());
+						return;
+					}
+
 					asr.stop(
 						(text) => {
 							asrRef.current = null;
 							const result = text.trim() || liveText.trim();
-							setFinalText(result);
-							setEditText(result);
-							setLiveText("");
-							setStage("review");
+							void submitTranscript(result);
 						},
 						(msg) => {
 							asrRef.current = null;
 							console.warn("[asr stop error]", msg);
 							const result = liveText.trim();
-							setFinalText(result);
-							setEditText(result);
-							setLiveText("");
-							setStage("review");
+							void submitTranscript(result);
 						},
 					);
 				},
@@ -337,30 +421,7 @@ export const VoiceRecorder = forwardRef<VoiceRecorderRef, VoiceRecorderProps>(
 					setStage("idle");
 				},
 			);
-		}, [stage, stopTimer, liveText]);
-
-		const handleSend = useCallback(async () => {
-			const text = editText.trim();
-			if (!text) {
-				toast.error("请先录音或输入内容");
-				return;
-			}
-			setStage("submitting");
-			try {
-				await onTranscript({ transcript: text });
-			} finally {
-				setStage("idle");
-				setEditText("");
-				setFinalText("");
-			}
-		}, [editText, onTranscript]);
-
-		const handleDiscard = useCallback(() => {
-			setStage("idle");
-			setEditText("");
-			setFinalText("");
-			setLiveText("");
-		}, []);
+		}, [stage, stopTimer, liveText, submitTranscript, transcribeAudioBlob, useStreamingAsr]);
 
 		useImperativeHandle(
 			ref,
@@ -380,7 +441,7 @@ export const VoiceRecorder = forwardRef<VoiceRecorderRef, VoiceRecorderProps>(
 		}, [stopTimer]);
 
 		useEffect(() => {
-			if (stage !== "recording") {
+			if (stage !== "recording" || !useStreamingAsr) {
 				return;
 			}
 
@@ -390,10 +451,10 @@ export const VoiceRecorder = forwardRef<VoiceRecorderRef, VoiceRecorderProps>(
 				scrollLiveTranscriptToBottom();
 			});
 			return () => window.cancelAnimationFrame(frame);
-		}, [stage, scrollLiveTranscriptToBottom]);
+		}, [stage, scrollLiveTranscriptToBottom, useStreamingAsr]);
 
 		useEffect(() => {
-			if (stage !== "recording" || !isLiveTranscriptPinned) {
+			if (stage !== "recording" || !isLiveTranscriptPinned || !useStreamingAsr) {
 				return;
 			}
 			if (!liveText.trim()) {
@@ -404,10 +465,15 @@ export const VoiceRecorder = forwardRef<VoiceRecorderRef, VoiceRecorderProps>(
 				scrollLiveTranscriptToBottom();
 			});
 			return () => window.cancelAnimationFrame(frame);
-		}, [stage, isLiveTranscriptPinned, liveText, scrollLiveTranscriptToBottom]);
+		}, [
+			stage,
+			isLiveTranscriptPinned,
+			liveText,
+			scrollLiveTranscriptToBottom,
+			useStreamingAsr,
+		]);
 
 		const isRecording = stage === "recording";
-		const isReview = stage === "review";
 		const isSubmitting = stage === "submitting";
 
 		return (
@@ -428,112 +494,78 @@ export const VoiceRecorder = forwardRef<VoiceRecorderRef, VoiceRecorderProps>(
 					/>
 				))}
 
-				{/* Review / edit stage */}
-				{isReview && (
-					<div className="w-full space-y-2">
-						<textarea
-							className={cn(
-								"w-full rounded-xl border border-black/10 bg-white/90 p-3 text-sm outline-none focus:ring-2 focus:ring-black/10",
-								isThreadVariant && "text-[var(--thread-ink)]",
-							)}
-							rows={4}
-							value={editText}
-							onChange={(e) => setEditText(e.target.value)}
-							placeholder="识别结果，可直接编辑..."
-						/>
-						<div className="flex gap-2">
-							<Button
-								variant="ghost"
-								size="sm"
-								className="flex-1"
-								onClick={handleDiscard}
-							>
-								<X className="mr-1 h-4 w-4" />
-								丢弃
-							</Button>
-							<Button
-								size="sm"
-								className="flex-1"
-								onClick={handleSend}
-								disabled={!editText.trim()}
-							>
-								<Send className="mr-1 h-4 w-4" />
-								发送
-							</Button>
-						</div>
-					</div>
-				)}
-
 				{/* Main record button */}
-				{!isReview && (
-					<>
-						{usesInternalControl && (
-							<Button
-								variant={isRecording ? "destructive" : "default"}
-								size="icon"
-								className={cn(
-									"h-16 w-16 rounded-full",
-									isThreadVariant && "h-14 w-14",
-								)}
-								disabled={isSubmitting || !scriptsReady}
-								onClick={isRecording ? stopRecording : () => startRecording()}
-							>
-								{isSubmitting ? (
-									<Loader2 className="h-7 w-7 animate-spin" />
-								) : isRecording ? (
-									<Square className="h-7 w-7" />
-								) : (
-									<Mic className="h-7 w-7" />
-								)}
-							</Button>
-						)}
-
-						<p
-							className={cn(
-								"text-sm text-muted-foreground",
-								isThreadVariant &&
-									"mono text-[11px] uppercase tracking-[0.14em] text-[var(--thread-muted)]",
-							)}
+				<>
+					{usesInternalControl && (
+						<Button
+							variant={isRecording ? "destructive" : "default"}
+							size="icon"
+							className={cn("h-16 w-16 rounded-full", isThreadVariant && "h-14 w-14")}
+							disabled={isSubmitting || !scriptsReady}
+							onClick={isRecording ? stopRecording : () => startRecording()}
 						>
-							{isSubmitting
-								? "AI 解析中..."
-								: isRecording
-									? `录音中 ${formatDuration(duration)}`
-									: scriptsReady
-										? usesInternalControl
-											? "点击开始录音"
-											: "使用底部录音键开始/结束"
-										: "加载中..."}
-						</p>
+							{isSubmitting ? (
+								<Loader2 className="h-7 w-7 animate-spin" />
+							) : isRecording ? (
+								<Square className="h-7 w-7" />
+							) : (
+								<Mic className="h-7 w-7" />
+							)}
+						</Button>
+					)}
 
-						{/* Live transcript */}
-						{isRecording && (
-							<div className="w-full rounded-xl border border-black/5 bg-white/80 p-3 text-left">
-								<p className="mono text-[10px] uppercase tracking-[0.12em] text-[var(--thread-muted)]">
-									实时转写
-								</p>
-								<div className="relative mt-1">
-									<div
-										ref={liveTranscriptRef}
-										onScroll={handleLiveTranscriptScroll}
-										className="max-h-24 overflow-y-auto pr-1 text-sm text-[var(--thread-ink)]"
-									>
-										{liveText || "等待语音输入..."}
-									</div>
-									{showJumpToLatest && (
-										<button
-											type="button"
-											onClick={handleJumpToLatest}
-											className="mono absolute bottom-1 right-1 rounded-full bg-[var(--thread-ink)] px-2 py-1 text-[10px] uppercase tracking-[0.12em] text-white shadow-sm"
-										>
-											回到底部
-										</button>
-									)}
-								</div>
-							</div>
+					<p
+						className={cn(
+							"text-sm text-muted-foreground",
+							isThreadVariant &&
+								"mono text-[11px] uppercase tracking-[0.14em] text-[var(--thread-muted)]",
 						)}
-					</>
-				)}
+					>
+						{isSubmitting
+							? useStreamingAsr
+								? "提交中..."
+								: "识别并提交中..."
+							: isRecording
+								? `录音中 ${formatDuration(duration)}`
+								: scriptsReady
+									? usesInternalControl
+										? "点击开始录音"
+										: "使用底部录音键开始/结束"
+									: "加载中..."}
+					</p>
+					{process.env.NODE_ENV === "development" && (
+						<p className="mono text-[10px] uppercase tracking-[0.12em] text-[var(--thread-muted)]">
+							开发模式：{useStreamingAsr ? "实时 ASR" : "录音文件 ASR"}
+						</p>
+					)}
+
+					{/* Live transcript */}
+					{isRecording && showLiveTranscript && useStreamingAsr && (
+						<div className="w-full rounded-xl border border-black/5 bg-white/80 p-3 text-left">
+							<p className="mono text-[10px] uppercase tracking-[0.12em] text-[var(--thread-muted)]">
+								实时转写
+							</p>
+							<div className="relative mt-1">
+								<div
+									ref={liveTranscriptRef}
+									onScroll={handleLiveTranscriptScroll}
+									className="max-h-24 overflow-y-auto pr-1 text-sm text-[var(--thread-ink)]"
+								>
+									{liveText || "等待语音输入..."}
+								</div>
+								{showJumpToLatest && (
+									<button
+										type="button"
+										onClick={handleJumpToLatest}
+										className="mono absolute bottom-1 right-1 rounded-full bg-[var(--thread-ink)] px-2 py-1 text-[10px] uppercase tracking-[0.12em] text-white shadow-sm"
+									>
+										回到底部
+									</button>
+								)}
+							</div>
+						</div>
+					)}
+				</>
 			</div>
 		);
 	},

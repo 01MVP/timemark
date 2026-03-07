@@ -2,12 +2,13 @@
 
 import { format } from "date-fns";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { Gap, QuickNote, TimeBlock } from "@/types";
+import type { Gap, PendingVoiceTranscript, QuickNote, TimeBlock } from "@/types";
 
 interface UseTimeBlocksResult {
 	timeBlocks: TimeBlock[];
 	gaps: Gap[];
 	quickNotes: QuickNote[];
+	pendingVoiceTranscripts: PendingVoiceTranscript[];
 	isLoading: boolean;
 	error: string | null;
 	refetch: () => Promise<void>;
@@ -55,6 +56,7 @@ interface TimeBlocksResponse {
 	timeBlocks?: TimeBlock[];
 	gaps?: Gap[];
 	quickNotes?: QuickNote[];
+	pendingVoiceTranscripts?: PendingVoiceTranscript[];
 }
 
 interface CreateTimeBlockResponse {
@@ -143,6 +145,9 @@ export function useTimeBlocks(userId?: string, date?: Date): UseTimeBlocksResult
 	const [timeBlocks, setTimeBlocks] = useState<TimeBlock[]>([]);
 	const [gaps, setGaps] = useState<Gap[]>([]);
 	const [quickNotes, setQuickNotes] = useState<QuickNote[]>([]);
+	const [pendingVoiceTranscripts, setPendingVoiceTranscripts] = useState<
+		PendingVoiceTranscript[]
+	>([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 
@@ -196,6 +201,7 @@ export function useTimeBlocks(userId?: string, date?: Date): UseTimeBlocksResult
 				setTimeBlocks(data.timeBlocks || []);
 				setGaps(data.gaps || []);
 				setQuickNotes(data.quickNotes || []);
+				setPendingVoiceTranscripts(data.pendingVoiceTranscripts || []);
 			} catch (err) {
 				setError(err instanceof Error ? err.message : "Unknown error");
 			} finally {
@@ -340,6 +346,7 @@ export function useTimeBlocks(userId?: string, date?: Date): UseTimeBlocksResult
 		timeBlocks,
 		gaps,
 		quickNotes,
+		pendingVoiceTranscripts,
 		isLoading,
 		error,
 		refetch,

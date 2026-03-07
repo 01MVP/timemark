@@ -12,20 +12,13 @@ interface UseThreadPrimaryRecorderActionResult {
 	handlePrimaryAction: () => void;
 }
 
-function getPrimaryActionLabel(
-	status: string,
-	processingStage: "idle" | "recognizing" | "parsing",
-): string {
+function getPrimaryActionLabel(processingStage: "idle" | "recognizing" | "parsing"): string {
 	if (processingStage === "recognizing") {
 		return "语音识别中...";
 	}
 
 	if (processingStage === "parsing") {
 		return "AI 解析中...";
-	}
-
-	if (status === "review") {
-		return "请先发送或丢弃当前识别内容";
 	}
 
 	return "开始录音";
@@ -43,7 +36,7 @@ export function useThreadPrimaryRecorderAction(): UseThreadPrimaryRecorderAction
 			: "idle";
 	const actionLabel = isRecording
 		? "结束录音"
-		: getPrimaryActionLabel(recorderState.status, recorderState.processingStage);
+		: getPrimaryActionLabel(recorderState.processingStage);
 
 	const handlePrimaryAction = () => {
 		if (isRecording) {

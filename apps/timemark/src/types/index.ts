@@ -28,6 +28,12 @@ export interface QuickNote {
 	createdAt: Date | string;
 }
 
+export interface PendingVoiceTranscript {
+	id: string;
+	transcript: string;
+	createdAt: Date | string;
+}
+
 export interface DailyReport {
 	id: string;
 	userId: string;

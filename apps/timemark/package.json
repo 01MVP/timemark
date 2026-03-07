@@ -15,6 +15,7 @@
 		"db:migrate": "dotenv -c -- prisma migrate dev",
 		"db:studio": "dotenv -c -- prisma studio",
 		"test:llm": "dotenv -c -- node scripts/test-llm.mjs",
+		"test:time-parser:eval": "dotenv -c -- node scripts/eval-time-parser.mjs",
 		"test:llm:doubao": "dotenv -c -- node scripts/test-llm.mjs --model doubao-seed-2-0-mini-260215",
 		"test:llm:qwen": "dotenv -c -- bash -lc 'node scripts/test-llm.mjs --model qwen-flash --base-url \"$OPENAI_BASE_URL\" --api-key \"$OPENAI_API_KEY\"'",
 		"video:preview": "remotion studio src/remotion/index.ts",

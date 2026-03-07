@@ -1,0 +1,393 @@
+[
+	{
+		"id": "case-01",
+		"transcript": "我今天11点半才起床，干活干到12点半，写了一篇文章。12点半去吃饭，吃到1点。下午一点到两点睡午觉。",
+		"recordingStartTime": "2026-03-07T15:30:00.000Z",
+		"timezoneOffset": -480,
+		"expectedBlocks": [
+			{
+				"startTime": "2026-03-07T00:00:00",
+				"endTime": "2026-03-07T11:30:00",
+				"keywords": ["睡"],
+				"category": "睡眠"
+			},
+			{
+				"startTime": "2026-03-07T11:30:00",
+				"endTime": "2026-03-07T12:30:00",
+				"keywords": ["文章"],
+				"category": "工作"
+			},
+			{
+				"startTime": "2026-03-07T12:30:00",
+				"endTime": "2026-03-07T13:00:00",
+				"keywords": ["吃饭"],
+				"category": "饮食"
+			},
+			{
+				"startTime": "2026-03-07T13:00:00",
+				"endTime": "2026-03-07T14:00:00",
+				"keywords": ["午觉", "睡"],
+				"category": "睡眠"
+			}
+		]
+	},
+	{
+		"id": "case-02",
+		"transcript": "早上8点到8点40写周报，8点40到9点开站会，9点到10点20修线上bug，10点20到11点看PR。",
+		"recordingStartTime": "2026-03-07T03:20:00.000Z",
+		"timezoneOffset": -480,
+		"expectedBlocks": [
+			{
+				"startTime": "2026-03-07T08:00:00",
+				"endTime": "2026-03-07T08:40:00",
+				"keywords": ["周报"],
+				"category": "工作"
+			},
+			{
+				"startTime": "2026-03-07T08:40:00",
+				"endTime": "2026-03-07T09:00:00",
+				"keywords": ["站会"],
+				"category": "工作"
+			},
+			{
+				"startTime": "2026-03-07T09:00:00",
+				"endTime": "2026-03-07T10:20:00",
+				"keywords": ["bug"],
+				"category": "工作"
+			},
+			{
+				"startTime": "2026-03-07T10:20:00",
+				"endTime": "2026-03-07T11:00:00",
+				"keywords": ["PR"],
+				"category": "工作"
+			}
+		]
+	},
+	{
+		"id": "case-03",
+		"transcript": "今天上午九点半到十一点看课程，十一点到十一点半做笔记，中午十二点到十二点四十吃饭。",
+		"recordingStartTime": "2026-03-07T05:10:00.000Z",
+		"timezoneOffset": -480,
+		"expectedBlocks": [
+			{
+				"startTime": "2026-03-07T09:30:00",
+				"endTime": "2026-03-07T11:00:00",
+				"keywords": ["课程"],
+				"category": "学习"
+			},
+			{
+				"startTime": "2026-03-07T11:00:00",
+				"endTime": "2026-03-07T11:30:00",
+				"keywords": ["笔记"],
+				"category": "学习"
+			},
+			{
+				"startTime": "2026-03-07T12:00:00",
+				"endTime": "2026-03-07T12:40:00",
+				"keywords": ["吃饭"],
+				"category": "饮食"
+			}
+		]
+	},
+	{
+		"id": "case-04",
+		"transcript": "下午2点到3点半做产品方案，3点40到4点20和设计评审，4点半到5点写需求文档。",
+		"recordingStartTime": "2026-03-07T10:00:00.000Z",
+		"timezoneOffset": -480,
+		"expectedBlocks": [
+			{
+				"startTime": "2026-03-07T14:00:00",
+				"endTime": "2026-03-07T15:30:00",
+				"keywords": ["方案"],
+				"category": "工作"
+			},
+			{
+				"startTime": "2026-03-07T15:40:00",
+				"endTime": "2026-03-07T16:20:00",
+				"keywords": ["评审"],
+				"category": "工作"
+			},
+			{
+				"startTime": "2026-03-07T16:30:00",
+				"endTime": "2026-03-07T17:00:00",
+				"keywords": ["文档"],
+				"category": "工作"
+			}
+		]
+	},
+	{
+		"id": "case-05",
+		"transcript": "晚上7点到8点跑步，8点10到8点40拉伸，9点到10点看剧。",
+		"recordingStartTime": "2026-03-07T14:30:00.000Z",
+		"timezoneOffset": -480,
+		"expectedBlocks": [
+			{
+				"startTime": "2026-03-07T19:00:00",
+				"endTime": "2026-03-07T20:00:00",
+				"keywords": ["跑"],
+				"category": "运动"
+			},
+			{
+				"startTime": "2026-03-07T20:10:00",
+				"endTime": "2026-03-07T20:40:00",
+				"keywords": ["拉伸"],
+				"category": "运动"
+			},
+			{
+				"startTime": "2026-03-07T21:00:00",
+				"endTime": "2026-03-07T22:00:00",
+				"keywords": ["剧"],
+				"category": "娱乐"
+			}
+		]
+	},
+	{
+		"id": "case-06",
+		"transcript": "今天通勤花了两段时间，早上8点20到8点50坐地铁去公司，晚上6点40到7点10回家。",
+		"recordingStartTime": "2026-03-07T12:10:00.000Z",
+		"timezoneOffset": -480,
+		"expectedBlocks": [
+			{
+				"startTime": "2026-03-07T08:20:00",
+				"endTime": "2026-03-07T08:50:00",
+				"keywords": ["地铁", "公司"],
+				"category": "通勤"
+			},
+			{
+				"startTime": "2026-03-07T18:40:00",
+				"endTime": "2026-03-07T19:10:00",
+				"keywords": ["回家"],
+				"category": "通勤"
+			}
+		]
+	},
+	{
+		"id": "case-07",
+		"transcript": "我十点到十一点在医院看牙，十一点半到十二点拿药。",
+		"recordingStartTime": "2026-03-07T04:40:00.000Z",
+		"timezoneOffset": -480,
+		"expectedBlocks": [
+			{
+				"startTime": "2026-03-07T10:00:00",
+				"endTime": "2026-03-07T11:00:00",
+				"keywords": ["医院", "牙"],
+				"category": "医疗"
+			},
+			{
+				"startTime": "2026-03-07T11:30:00",
+				"endTime": "2026-03-07T12:00:00",
+				"keywords": ["拿药"],
+				"category": "医疗"
+			}
+		]
+	},
+	{
+		"id": "case-08",
+		"transcript": "中午12点到12点30做饭，12点30到1点吃饭，1点到1点20洗碗收拾厨房。",
+		"recordingStartTime": "2026-03-07T06:00:00.000Z",
+		"timezoneOffset": -480,
+		"expectedBlocks": [
+			{
+				"startTime": "2026-03-07T12:00:00",
+				"endTime": "2026-03-07T12:30:00",
+				"keywords": ["做饭"],
+				"category": "家务"
+			},
+			{
+				"startTime": "2026-03-07T12:30:00",
+				"endTime": "2026-03-07T13:00:00",
+				"keywords": ["吃饭"],
+				"category": "饮食"
+			},
+			{
+				"startTime": "2026-03-07T13:00:00",
+				"endTime": "2026-03-07T13:20:00",
+				"keywords": ["洗碗", "厨房"],
+				"category": "家务"
+			}
+		]
+	},
+	{
+		"id": "case-09",
+		"transcript": "下午三点到四点买菜，四点到五点带孩子写作业，五点十分到六点做晚饭。",
+		"recordingStartTime": "2026-03-07T10:30:00.000Z",
+		"timezoneOffset": -480,
+		"expectedBlocks": [
+			{
+				"startTime": "2026-03-07T15:00:00",
+				"endTime": "2026-03-07T16:00:00",
+				"keywords": ["买菜"],
+				"category": "购物"
+			},
+			{
+				"startTime": "2026-03-07T16:00:00",
+				"endTime": "2026-03-07T17:00:00",
+				"keywords": ["孩子", "作业"],
+				"category": "陪伴"
+			},
+			{
+				"startTime": "2026-03-07T17:10:00",
+				"endTime": "2026-03-07T18:00:00",
+				"keywords": ["晚饭"],
+				"category": "家务"
+			}
+		]
+	},
+	{
+		"id": "case-10",
+		"transcript": "昨天晚上11点到今天早上7点在睡觉，早上7点半到8点吃早餐。",
+		"recordingStartTime": "2026-03-07T00:30:00.000Z",
+		"timezoneOffset": -480,
+		"expectedBlocks": [
+			{
+				"startTime": "2026-03-06T23:00:00",
+				"endTime": "2026-03-07T07:00:00",
+				"keywords": ["睡"],
+				"category": "睡眠"
+			},
+			{
+				"startTime": "2026-03-07T07:30:00",
+				"endTime": "2026-03-07T08:00:00",
+				"keywords": ["早餐"],
+				"category": "饮食"
+			}
+		]
+	},
+	{
+		"id": "case-11",
+		"transcript": "今天下午一点到一点半午饭，一点半到三点开会，三点到四点写会议纪要。",
+		"recordingStartTime": "2026-03-07T08:30:00.000Z",
+		"timezoneOffset": -480,
+		"expectedBlocks": [
+			{
+				"startTime": "2026-03-07T13:00:00",
+				"endTime": "2026-03-07T13:30:00",
+				"keywords": ["午饭"],
+				"category": "饮食"
+			},
+			{
+				"startTime": "2026-03-07T13:30:00",
+				"endTime": "2026-03-07T15:00:00",
+				"keywords": ["会"],
+				"category": "工作"
+			},
+			{
+				"startTime": "2026-03-07T15:00:00",
+				"endTime": "2026-03-07T16:00:00",
+				"keywords": ["纪要"],
+				"category": "工作"
+			}
+		]
+	},
+	{
+		"id": "case-12",
+		"transcript": "早上6点起床，6点到6点40晨跑，7点到7点20洗澡，7点20到7点50吃早餐。",
+		"recordingStartTime": "2026-03-07T00:20:00.000Z",
+		"timezoneOffset": -480,
+		"expectedBlocks": [
+			{
+				"startTime": "2026-03-07T06:00:00",
+				"endTime": "2026-03-07T06:40:00",
+				"keywords": ["晨跑"],
+				"category": "运动"
+			},
+			{
+				"startTime": "2026-03-07T07:00:00",
+				"endTime": "2026-03-07T07:20:00",
+				"keywords": ["洗澡"],
+				"category": "个人"
+			},
+			{
+				"startTime": "2026-03-07T07:20:00",
+				"endTime": "2026-03-07T07:50:00",
+				"keywords": ["早餐"],
+				"category": "饮食"
+			}
+		]
+	},
+	{
+		"id": "case-13",
+		"transcript": "今天上午十点到十一点在读书，十一点到十二点做题，下午两点到三点复盘错题。",
+		"recordingStartTime": "2026-03-07T07:30:00.000Z",
+		"timezoneOffset": -480,
+		"expectedBlocks": [
+			{
+				"startTime": "2026-03-07T10:00:00",
+				"endTime": "2026-03-07T11:00:00",
+				"keywords": ["读书"],
+				"category": "学习"
+			},
+			{
+				"startTime": "2026-03-07T11:00:00",
+				"endTime": "2026-03-07T12:00:00",
+				"keywords": ["做题"],
+				"category": "学习"
+			},
+			{
+				"startTime": "2026-03-07T14:00:00",
+				"endTime": "2026-03-07T15:00:00",
+				"keywords": ["复盘", "错题"],
+				"category": "学习"
+			}
+		]
+	},
+	{
+		"id": "case-14",
+		"transcript": "我今天没说具体时间，就记一下：明天要交周报，晚上记得给爸妈打电话。",
+		"recordingStartTime": "2026-03-07T13:10:00.000Z",
+		"timezoneOffset": -480,
+		"expectedBlocks": []
+	},
+	{
+		"id": "case-15",
+		"transcript": "下午四点到四点二十冥想，四点半到五点散步，五点到六点做晚饭。",
+		"recordingStartTime": "2026-03-07T09:50:00.000Z",
+		"timezoneOffset": -480,
+		"expectedBlocks": [
+			{
+				"startTime": "2026-03-07T16:00:00",
+				"endTime": "2026-03-07T16:20:00",
+				"keywords": ["冥想"],
+				"category": "思考"
+			},
+			{
+				"startTime": "2026-03-07T16:30:00",
+				"endTime": "2026-03-07T17:00:00",
+				"keywords": ["散步"],
+				"category": "运动"
+			},
+			{
+				"startTime": "2026-03-07T17:00:00",
+				"endTime": "2026-03-07T18:00:00",
+				"keywords": ["晚饭"],
+				"category": "家务"
+			}
+		]
+	},
+	{
+		"id": "case-16",
+		"transcript": "今天早上九点到十点半跟客户沟通，十点半到十一点整理会议纪要，十一点到十一点二十喝咖啡休息。",
+		"recordingStartTime": "2026-03-07T04:00:00.000Z",
+		"timezoneOffset": -480,
+		"expectedBlocks": [
+			{
+				"startTime": "2026-03-07T09:00:00",
+				"endTime": "2026-03-07T10:30:00",
+				"keywords": ["客户", "沟通"],
+				"category": "工作"
+			},
+			{
+				"startTime": "2026-03-07T10:30:00",
+				"endTime": "2026-03-07T11:00:00",
+				"keywords": ["纪要"],
+				"category": "工作"
+			},
+			{
+				"startTime": "2026-03-07T11:00:00",
+				"endTime": "2026-03-07T11:20:00",
+				"keywords": ["咖啡", "休息"],
+				"category": "娱乐"
+			}
+		]
+	}
+]
