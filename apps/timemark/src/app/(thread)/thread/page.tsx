@@ -716,14 +716,26 @@ function ThreadHomeContent() {
 							说出你的时间安排，系统会自动拆分成时间块，再次点击结束录音。
 						</p>
 					</div>
-					<button
-						type="button"
-						onClick={handleRequestCloseRecorder}
-						disabled={shouldBlockRecorderClose}
-						className="rounded-full p-1 text-[var(--thread-muted)] transition-colors hover:bg-[var(--thread-bg)] hover:text-[var(--thread-ink)] disabled:cursor-not-allowed disabled:opacity-45"
-					>
-						<X className="h-4 w-4" />
-					</button>
+					<div className="flex items-center gap-2">
+						{recorderState.isRecording && recordMode === "voice" && (
+							<Button
+								type="button"
+								size="sm"
+								variant="destructive"
+								onClick={() => voiceRecorderRef.current?.stopRecording()}
+							>
+								结束录音
+							</Button>
+						)}
+						<button
+							type="button"
+							onClick={handleRequestCloseRecorder}
+							disabled={shouldBlockRecorderClose}
+							className="rounded-full p-1 text-[var(--thread-muted)] transition-colors hover:bg-[var(--thread-bg)] hover:text-[var(--thread-ink)] disabled:cursor-not-allowed disabled:opacity-45"
+						>
+							<X className="h-4 w-4" />
+						</button>
+					</div>
 				</div>
 
 				<div className="mb-4 inline-flex rounded-full bg-[var(--thread-bg)] p-1">

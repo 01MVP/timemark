@@ -26,7 +26,7 @@ export function ThreadRecordButton() {
 			onClick={primaryRecorderAction.handlePrimaryAction}
 			disabled={primaryRecorderAction.isDisabled}
 			className={cn(
-				"group fixed bottom-10 right-10 z-40 hidden h-20 w-20 items-center justify-center rounded-full text-white shadow-[0_20px_40px_rgba(0,0,0,0.2)] transition-all disabled:cursor-not-allowed disabled:opacity-80 lg:flex",
+				"group fixed bottom-10 right-10 z-50 hidden h-20 w-20 items-center justify-center rounded-full text-white shadow-[0_20px_40px_rgba(0,0,0,0.2)] transition-all disabled:cursor-not-allowed disabled:opacity-80 lg:flex",
 				isRecorderOpen
 					? "bg-[var(--thread-accent)]"
 					: "bg-[var(--thread-ink)] hover:scale-105 hover:bg-[var(--thread-accent)]",
