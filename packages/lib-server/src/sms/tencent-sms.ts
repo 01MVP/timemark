@@ -16,14 +16,39 @@ interface SMSResponse {
 }
 
 function normalizePhoneNumber(phoneNumber: string): string {
-	const trimmed = phoneNumber.trim().replace(/[\s-]/g, "");
+	const trimmed = phoneNumber.trim().replace(/[()\s-]/g, "");
 	if (!trimmed) {
 		throw new Error("手机号不能为空");
 	}
-	if (trimmed.startsWith("+")) {
-		return trimmed;
+
+	// Convert international prefix 00 to +, e.g. 0086xxxxxxxxxxx -> +86xxxxxxxxxxx
+	if (trimmed.startsWith("00")) {
+		return normalizePhoneNumber(`+${trimmed.slice(2)}`);
 	}
-	return `+${trimmed}`;
+
+	if (trimmed.startsWith("+")) {
+		const digits = trimmed.slice(1);
+		if (!/^\d{2,15}$/.test(digits)) {
+			throw new Error("手机号格式不正确");
+		}
+		return `+${digits}`;
+	}
+
+	// Default mainland China mobile numbers (11 digits starting with 1) to +86.
+	if (/^1[3-9]\d{9}$/.test(trimmed)) {
+		return `+86${trimmed}`;
+	}
+
+	// Allow 86-prefixed Chinese numbers without leading +.
+	if (/^86\d{11}$/.test(trimmed)) {
+		return `+${trimmed}`;
+	}
+
+	if (/^\d{2,15}$/.test(trimmed)) {
+		return `+${trimmed}`;
+	}
+
+	throw new Error("手机号格式不正确");
 }
 
 export class TencentSMSService {
@@ -60,9 +85,26 @@ export class TencentSMSService {
 				TemplateParamSet: [code],
 			});
 
+			const sendStatus = response.SendStatusSet?.[0];
+			if (!sendStatus || sendStatus.Code !== "Ok") {
+				const message =
+					sendStatus?.Message || sendStatus?.Code || "短信网关返回失败（未拿到发送状态）";
+				logger.error(`Failed to deliver SMS to ${phoneNumber}`, {
+					requestId: response.RequestId,
+					phoneNumber: formattedPhone,
+					sendStatus,
+				});
+				return {
+					success: false,
+					requestId: response.RequestId,
+					message,
+				};
+			}
+
 			logger.info(`SMS sent successfully to ${phoneNumber}`, {
 				requestId: response.RequestId,
 				phoneNumber: formattedPhone,
+				sendStatusCode: sendStatus.Code,
 			});
 
 			return {

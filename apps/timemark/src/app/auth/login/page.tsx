@@ -22,6 +22,35 @@ function resolveAuthError(err: unknown, fallback: string): string {
 	return fallback;
 }
 
+function normalizePhoneInput(input: string): string {
+	const normalized = input.trim().replace(/[()\s-]/g, "");
+	if (!normalized) {
+		return "";
+	}
+
+	if (normalized.startsWith("00")) {
+		return normalizePhoneInput(`+${normalized.slice(2)}`);
+	}
+
+	if (normalized.startsWith("+")) {
+		return `+${normalized.slice(1).replace(/\D/g, "")}`;
+	}
+
+	if (/^1[3-9]\d{9}$/.test(normalized)) {
+		return `+86${normalized}`;
+	}
+
+	if (/^86\d{11}$/.test(normalized)) {
+		return `+${normalized}`;
+	}
+
+	return normalized;
+}
+
+function isE164PhoneNumber(phone: string): boolean {
+	return /^\+[1-9]\d{1,14}$/.test(phone);
+}
+
 export default function LoginPage() {
 	const router = useRouter();
 	const { data: session, isPending } = useSession();
@@ -50,9 +79,13 @@ export default function LoginPage() {
 				: null;
 
 	const handleSendCode = async () => {
-		const normalizedPhone = phoneNumber.trim().replace(/\s+/g, "");
+		const normalizedPhone = normalizePhoneInput(phoneNumber);
 		if (!normalizedPhone) {
 			setError("请输入手机号");
+			return;
+		}
+		if (!isE164PhoneNumber(normalizedPhone)) {
+			setError("手机号格式不正确，请输入 +86 或直接输入 11 位中国大陆手机号");
 			return;
 		}
 
