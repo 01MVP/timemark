@@ -9,9 +9,9 @@
 		"./*": "./src/*"
 	},
 	"dependencies": {
-		"@ai-sdk/openai": "^3.0.26",
-		"ai": "^6.0.78",
+		"@ai-sdk/openai": "^3.0.52",
+		"ai": "^6.0.154",
 		"consola": "^3.4.2",
-		"tencentcloud-sdk-nodejs": "^4.1.104"
+		"tencentcloud-sdk-nodejs": "^4.1.209"
 	}
 }
